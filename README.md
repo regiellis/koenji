@@ -6,6 +6,12 @@ Walk through an evening in Tokyo in 2026, then cross into the flooded station a 
 
 After cloning or extracting the repository, open [pages/koenji/index.html](pages/koenji/index.html) in a browser. The pictures, films, fonts and scripts are included. Drag the divider to compare the two years, then open **Code** to try the glass calculator and follow the shader examples.
 
+## Preview on GitHub
+
+Open **Actions → Kōenji Pages → Run workflow** on the main branch. Leave **Publish the showcase publicly on GitHub Pages** unchecked. Download the **koenji-preview** artifact from the completed run, extract it and open `index.html`. The preview stays available to repository readers for seven days.
+
+The workflow runs only when started manually. Pushes never publish the site. For a future public launch, first enable GitHub Pages with **GitHub Actions** as the source on a plan that supports Pages for private repositories. Then run the workflow on `main` with the publish option checked. Visitors will see the showcase and its shader excerpts. The demo source and Windows archive stay out of the site export.
+
 ## Run the demo
 
 The native demo targets Windows with an NVIDIA RTX GPU and Vulkan. Install Rust 1.97.1 or later with the MSVC build tools, Git, PowerShell 7, just, Node.js with npm, Python 3 and Chrome. For Edge, set `$env:KOENJI_BROWSER = 'msedge'` before baking.
