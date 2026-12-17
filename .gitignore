@@ -1,0 +1,10 @@
+/target/
+/.claude/settings.local.json
+/.sdk/
+/assets/*/scans/
+/site/media/
+/pages/*/media/
+!/pages/koenji/media/
+/pages/koenji/media/*
+!/pages/koenji/media/*.webp
+!/pages/koenji/media/*.mp4

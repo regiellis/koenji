@@ -1,0 +1,12 @@
+[
+  { "id": "qwantani_sunrise_puresky", "type": "hdri", "resolution": "4k" },
+  { "id": "kloofendal_48d_partly_cloudy_puresky", "type": "hdri", "resolution": "4k" },
+  { "id": "concrete_floor", "type": "texture", "resolution": "4k", "maps": ["Diffuse", "nor_gl", "arm"] },
+  { "id": "concrete_floor_worn_001", "type": "texture", "resolution": "4k", "maps": ["Diffuse", "nor_gl", "arm"] },
+  { "id": "asphalt_02", "type": "texture", "resolution": "4k", "maps": ["Diffuse", "nor_gl", "arm"] },
+  { "id": "corrugated_iron", "type": "texture", "resolution": "4k", "maps": ["Diffuse", "nor_gl", "arm"] },
+  { "id": "gravel_stones", "type": "texture", "resolution": "4k", "maps": ["Diffuse", "nor_gl", "arm"] },
+  { "id": "concrete_moss", "type": "texture", "resolution": "2k", "maps": ["Diffuse"] },
+  { "id": "forest_floor", "type": "texture", "resolution": "2k", "maps": ["Diffuse"] },
+  { "id": "japanese_zelkova_bark", "type": "texture", "resolution": "2k", "maps": ["Diffuse", "nor_gl", "arm"] }
+]

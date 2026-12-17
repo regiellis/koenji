@@ -1,0 +1,51 @@
+[workspace]
+resolver = "3"
+members = ["crates/*", "demos/*"]
+exclude = ["vendor"]
+
+[workspace.package]
+edition = "2024"
+rust-version = "1.97.1"
+publish = false
+
+[workspace.dependencies]
+demo_kit = { path = "crates/demo_kit" }
+
+[workspace.dependencies.bevy]
+version = "0.20.1"
+features = [
+  "bevy_solari",
+  # Denoises Solari. Needs the SDKs that `just setup` fetches.
+  "dlss",
+  "bluenoise_texture",
+  "dfg_lut",
+  "area_light_luts",
+  "jpeg",
+  # Block-compressed textures baked offline.
+  "dds",
+  "bevy_feathers",
+  "free_camera",
+  "pan_orbit_camera",
+  # Scripted frame capture for `just shot`; idle unless CI_TESTING_CONFIG names a file.
+  "bevy_ci_testing",
+]
+
+# See vendor/dlss_wgpu/PATCHES.md.
+[patch.crates-io]
+dlss_wgpu = { path = "vendor/dlss_wgpu" }
+
+[workspace.lints.clippy]
+# Bevy systems routinely exceed both limits; the engine's own examples allow them.
+too_many_arguments = "allow"
+type_complexity = "allow"
+
+# Unoptimised Bevy is unusably slow, so dependencies are optimised even in dev builds.
+[profile.dev]
+opt-level = 1
+
+[profile.dev.package."*"]
+opt-level = 3
+
+[profile.release]
+lto = "thin"
+codegen-units = 1

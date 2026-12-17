@@ -1,0 +1,11 @@
+[env]
+# One assets/ folder at the repo root. Bevy would otherwise look in each demo's own crate folder.
+BEVY_ASSET_ROOT = { value = ".", relative = true }
+
+# Repo-local SDKs from `just setup`. They apply only to cargo runs in this workspace, and `force`
+# keeps them in charge if another engine's SDK is ever set machine-wide.
+DLSS_SDK = { value = ".sdk/dlss", relative = true, force = true }
+VULKAN_SDK = { value = ".sdk/vulkan", relative = true, force = true }
+
+[target.x86_64-pc-windows-msvc]
+linker = "rust-lld.exe"

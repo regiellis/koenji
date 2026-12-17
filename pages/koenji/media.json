@@ -1,0 +1,258 @@
+{
+ "runs": [
+  {
+   "name": "start-2026",
+   "words": [
+    "film"
+   ],
+   "stills": {
+    "start-2026": 240
+   }
+  },
+  {
+   "name": "seats-2026",
+   "words": [
+    "seats",
+    "film"
+   ],
+   "stills": {
+    "seats-2026": 240
+   }
+  },
+  {
+   "name": "drinks-2026",
+   "words": [
+    "drinks",
+    "film"
+   ],
+   "stills": {
+    "drinks-2026": 240
+   }
+  },
+  {
+   "name": "town-2026",
+   "words": [
+    "town",
+    "film"
+   ],
+   "stills": {
+    "town-2026": 240
+   }
+  },
+  {
+   "name": "back-2026",
+   "words": [
+    "back",
+    "film"
+   ],
+   "stills": {
+    "back-2026": 240
+   }
+  },
+  {
+   "name": "start-2126",
+   "words": [
+    "2126",
+    "film"
+   ],
+   "stills": {
+    "start-2126": 240
+   }
+  },
+  {
+   "name": "seats-2126",
+   "words": [
+    "seats",
+    "2126",
+    "film"
+   ],
+   "stills": {
+    "seats-2126": 240
+   }
+  },
+  {
+   "name": "drinks-2126",
+   "words": [
+    "drinks",
+    "2126",
+    "film"
+   ],
+   "stills": {
+    "drinks-2126": 240
+   }
+  },
+  {
+   "name": "town-2126",
+   "words": [
+    "town",
+    "2126",
+    "film"
+   ],
+   "stills": {
+    "town-2126": 240
+   }
+  },
+  {
+   "name": "back-2126",
+   "words": [
+    "back",
+    "2126",
+    "film"
+   ],
+   "stills": {
+    "back-2126": 240
+   }
+  },
+  {
+   "name": "hole",
+   "words": [
+    "hole",
+    "film"
+   ],
+   "stills": {
+    "hole-2026": 240
+   }
+  },
+  {
+   "name": "crossing",
+   "words": [
+    "crossing",
+    "film"
+   ],
+   "stills": {
+    "crossing": 240
+   }
+  },
+  {
+   "name": "summer",
+   "words": ["2126", "film"],
+   "clip": {
+    "name": "summer",
+    "start": 200,
+    "seconds": 6,
+    "poster": 2,
+    "frames": {}
+   }
+  },
+  {
+   "name": "opening",
+   "words": [
+    "opening",
+    "film"
+   ],
+   "clip": {
+    "name": "event",
+    "start": 100,
+    "seconds": 16,
+    "poster": 7,
+    "frames": {
+     "power-000": 0,
+     "power-008": 8,
+     "power-014": 14,
+     "power-045": 45,
+     "power-120": 120,
+     "litter-080": 80,
+     "litter-092": 92,
+     "litter-098": 98,
+     "litter-290": 290
+    }
+   }
+  }
+ ],
+ "originals": {
+  "start-2026-original": "target/page-film/koenji/original/start-2026.png",
+  "start-2126-original": "target/page-film/koenji/original/start-2126.png",
+  "seats-2026-original": "target/page-film/koenji/original/seats-2026.png",
+  "seats-2126-original": "target/page-film/koenji/original/seats-2126.png",
+  "drinks-2026-original": "target/page-film/koenji/original/drinks-2026.png",
+  "drinks-2126-original": "target/page-film/koenji/original/drinks-2126.png",
+  "town-2026-original": "target/page-film/koenji/original/town-2026.png",
+  "town-2126-original": "target/page-film/koenji/original/town-2126.png",
+  "back-2026-original": "target/page-film/koenji/original/back-2026.png",
+  "back-2126-original": "target/page-film/koenji/original/back-2126.png",
+  "hole-2026-original": "target/page-film/koenji/original/hole-2026.png"
+ },
+ "crops": [
+  {
+   "name": "light-original",
+   "from": "seats-2026-original",
+   "box": [
+    0.1,
+    0.3,
+    0.6,
+    0.6
+   ]
+  },
+  {
+   "name": "light-ours",
+   "from": "seats-2026",
+   "box": [
+    0.1,
+    0.3,
+    0.6,
+    0.6
+   ]
+  },
+  {
+   "name": "crowns-original",
+   "from": "town-2126-original",
+   "box": [
+    0.0,
+    0.0,
+    0.6,
+    0.6
+   ]
+  },
+  {
+   "name": "crowns-ours",
+   "from": "town-2126",
+   "box": [
+    0.0,
+    0.0,
+    0.6,
+    0.6
+   ]
+  },
+  {
+   "name": "air-shafts",
+   "from": "back-2126",
+   "box": [
+    0.1,
+    0.15,
+    0.55,
+    0.55
+   ],
+   "width": 1600
+  },
+  {
+   "name": "grime-doors",
+   "from": "start-2026",
+   "box": [
+    0.68,
+    0.48,
+    0.32,
+    0.43
+   ]
+  },
+  {
+   "name": "grime-machines",
+   "from": "start-2026",
+   "box": [
+    0.22,
+    0.4,
+    0.26,
+    0.347
+   ]
+  },
+  {
+   "name": "grime-town",
+   "from": "town-2026",
+   "box": [
+    0.28,
+    0.1,
+    0.4,
+    0.533
+   ]
+  }
+ ]
+}

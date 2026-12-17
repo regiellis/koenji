@@ -1,0 +1,13 @@
+[package]
+name = "koenji"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+bevy.workspace = true
+demo_kit.workspace = true
+
+[lints]
+workspace = true
