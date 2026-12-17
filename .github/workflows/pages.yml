@@ -37,7 +37,7 @@ jobs:
           }
           ./demos/koenji/scripts/export-koenji.ps1 @options
           Expand-Archive -LiteralPath target/koenji-pages.zip -DestinationPath target/public
-      - name: Save the private preview
+      - name: Save the preview artifact
         if: ${{ !inputs.publish }}
         uses: actions/upload-artifact@v7
         with:

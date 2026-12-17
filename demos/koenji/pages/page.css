@@ -60,7 +60,9 @@ h3 { font-size: clamp(1.55rem, 2.55vw, 2.25rem); }
 nav { gap: clamp(1rem, 2.5vw, 2.5rem); }
 nav a { font-size: 1rem; color: var(--ink); font-weight: 600; text-decoration: none; text-shadow: 0 1px 4px #101316; }
 nav a:hover { color: var(--lamp); }
-nav svg { width: 1rem; }
+nav .down { width: 1rem; }
+nav .github { width: 44px; margin-inline: -10px; flex-shrink: 0; }
+nav .github svg { width: 24px; height: 24px; fill: currentColor; stroke: none; }
 .intro { padding: clamp(1.3rem, 2vw, 2.5rem) 0 clamp(1.6rem, 2.1vw, 2.5rem); width: min(46%, 33rem); }
 h1 { font-size: clamp(4.25rem, 7.2vw, 7.4rem); font-weight: 800; line-height: .99; margin: 0 0 .23em -.035em; }
 .intro p { text-wrap: pretty; color: var(--ink); line-height: 1.43; font-size: clamp(1.125rem, 1.43vw, 1.4rem); }
@@ -275,7 +277,7 @@ dialog[open] { display: flex; flex-direction: column; gap: .7rem; }
 }
 @media (max-width: 370px) {
   nav a[href="#making"] { display: none; }
-  nav a svg { display: none; }
+  nav .down { display: none; }
   nav { gap: .65rem; }
   .figures { grid-template-columns: 1fr; }
 }

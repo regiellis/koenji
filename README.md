@@ -2,7 +2,7 @@
 
 A personal rendering experiment by [Regi Ellis](https://regiellis.com/) · [Playlogic](https://playlogic.io/)
 
-[**Windows demo**](https://github.com/regiellis/koenji/releases/latest/download/koenji-windows.zip) · [**Offline showcase**](https://github.com/regiellis/koenji/releases/latest/download/koenji-pages.zip) · [**Explore the shaders**](#follow-the-light) · [**Build from source**](#build-from-source)
+[**Live showcase**](https://regiellis.github.io/koenji/) · [**Windows demo**](https://github.com/regiellis/koenji/releases/latest/download/koenji-windows.zip) · [**Offline showcase**](https://github.com/regiellis/koenji/releases/latest/download/koenji-pages.zip) · [**Explore the shaders**](#follow-the-light) · [**Build from source**](#build-from-source)
 
 [![A black hole bends the evening sky above the platform and overhead wires at Kōenji](demos/koenji/pages/media/hole-2026-1200.webp)](demos/koenji/pages/media/event.mp4?raw=1)
 
@@ -67,9 +67,9 @@ Run `cargo test --locked -p koenji` for unit tests. Use `just shot koenji 240 21
 To recapture the showcase after baking, install FFmpeg and run `node demos/koenji/pages/original.mjs` with Chrome available, then `just page koenji`. Use `pwsh ./demos/koenji/scripts/export-koenji.ps1` to create a static copy in `target/koenji-pages.zip`. The optional `-WindowsUrl` argument enables the download button when you have a release URL.
 
 <details>
-<summary>Private previews and GitHub Pages</summary>
+<summary>Previews and GitHub Pages</summary>
 
-Open **Actions → Kōenji Pages → Run workflow** on the main branch. Leave **Publish the showcase publicly on GitHub Pages** unchecked. Download the **koenji-preview** artifact from the completed run, extract it and open `index.html`. The preview stays available to repository readers for seven days.
+Open **Actions → Kōenji Pages → Run workflow** on the main branch. Leave **Publish the showcase publicly on GitHub Pages** unchecked. Download the **koenji-preview** artifact from the completed run, extract it and open `index.html`. Anyone signed in to GitHub can download the preview for seven days from a public repository.
 
 Check **Link to the latest Windows release** only once visitors can access the Windows download. The workflow runs only when started manually. Pushes never publish the site. To publish, enable GitHub Pages with **GitHub Actions** as the source in the repository settings. Then run the workflow on `main` with the publish option checked. Visitors will see the showcase and its shader excerpts. The demo source and Windows archive stay out of the site export.
 
