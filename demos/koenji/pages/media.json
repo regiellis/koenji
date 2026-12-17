@@ -143,18 +143,18 @@
    "clip": {
     "name": "event",
     "start": 100,
-    "seconds": 16,
-    "poster": 7,
+    "seconds": 20,
+    "poster": 10,
     "frames": {
      "power-000": 0,
-     "power-008": 8,
-     "power-014": 14,
-     "power-045": 45,
-     "power-120": 120,
-     "litter-080": 80,
-     "litter-092": 92,
-     "litter-098": 98,
-     "litter-290": 290
+     "power-008": 140,
+     "power-014": 163,
+     "power-045": 194,
+     "power-120": 265,
+     "litter-080": 86,
+     "litter-092": 110,
+     "litter-098": 145,
+     "litter-290": 249
     }
    }
   }

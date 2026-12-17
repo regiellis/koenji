@@ -72,7 +72,7 @@ pub fn asked(word: &str) -> bool {
     std::env::args().skip(1).any(|argument| argument == word)
 }
 
-/// The stock dark widgets in the colours KARA.md sets.
+/// The stock dark widgets in the station palette.
 fn theme() -> UiTheme {
     let primary = Srgba::rgb_u8(0xDC, 0xDD, 0xDE);
     let pane = Srgba::rgb_u8(0x24, 0x25, 0x28);

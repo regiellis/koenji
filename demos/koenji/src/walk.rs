@@ -11,7 +11,7 @@ use bevy::{
 
 use crate::{
     era::{Era, Travel, Year, era_of},
-    hole::{Beats, Event, Hole},
+    hole::{Beats, Event, Hole, STOP},
     panel::Settings,
     station::Timetable,
 };
@@ -26,7 +26,7 @@ const GAZE: f32 = 5.0;
 /// Radians per count of the mouse.
 const TURN: f32 = 0.001_92;
 /// Where a walker standing still is turned to look as the hole opens: yaw, then pitch.
-const GLANCE: Vec2 = Vec2::new(-0.396, 0.117);
+const GLANCE: Vec2 = Vec2::new(-0.73, 0.20);
 
 /// Where the walk can start: a word for the command line, X and Z, then yaw and pitch.
 type View = (&'static str, Vec2, Vec2);
@@ -39,7 +39,7 @@ const VIEWS: [View; 6] = [
     ("back", Vec2::new(2.6, -18.0), Vec2::new(3.0, -0.05)),
     // Last, so that `seats hole` starts at the seats.
     ("hole", Vec2::new(3.0, -4.6), Vec2::new(-0.5, 0.1)),
-    ("opening", Vec2::new(3.0, -4.6), Vec2::new(-0.5, 0.1)),
+    ("opening", START.1, Vec2::new(0.44, -0.035)),
 ];
 
 #[derive(Component)]
@@ -208,25 +208,26 @@ fn walk(
         walker.aim -= mouse.delta * TURN;
         walker.aim.y = walker.aim.y.clamp(-1.42, 1.42);
     }
-    // A walker standing still is turned to look up as the hole opens, as in the original, until
-    // they look or walk themselves.
+    // Follow the incoming cars, then look up once they stop. Walking or looking interrupts
+    // either move independently, so a player framing the train still gets the glance skyward.
     let time = hole.opened;
-    if time < 0.0 {
+    let (target, u) = if time < STOP {
+        (Vec2::new(0.56, -0.035), smootherstep(0.0, 1.35, time))
+    } else {
+        (GLANCE, smootherstep(STOP + 0.08, STOP + 1.47, time))
+    };
+    if time < 0.0 || (1.5..STOP).contains(&time) {
         walker.glance = None;
         walker.has_taken_over = false;
-    } else if is_held && mouse.delta != Vec2::ZERO {
-        walker.has_taken_over = true;
-    }
-    if !event.is_manual() && (0.4..4.5).contains(&time) {
-        walker.has_taken_over |= push != Vec2::ZERO;
+    } else if !event.is_manual() && time < STOP + 1.8 {
+        walker.has_taken_over |= push != Vec2::ZERO || (is_held && mouse.delta != Vec2::ZERO);
         if !walker.has_taken_over {
             let aim = walker.aim;
             let from = *walker.glance.get_or_insert(aim);
-            let u = smootherstep(0.67, 4.18, time);
-            let arc = GLANCE.x - from.x;
+            let arc = target.x - from.x;
             walker.aim = Vec2::new(
                 from.x + arc.sin().atan2(arc.cos()) * u,
-                from.y + (GLANCE.y - from.y) * u,
+                from.y + (target.y - from.y) * u,
             );
         }
     }
@@ -274,16 +275,15 @@ fn walk(
         EYE_HEIGHT - 0.603 * walker.crouch + moved.y + breath,
         walker.at.y + ahead.y,
     );
-    // The ground jolts on each beat of the hole, and sways while it is open.
+    // The ground jolts on each beat of the hole, then settles.
     let jolt = hole.tremor();
-    let tide = hole.size;
     place.translation.y += 0.058 * jolt;
     place.rotation = Quat::from_euler(
         EulerRot::YXZ,
         // The neck turns against the body, to keep the eyes on one spot this far away.
         walker.look.x + moved.x / GAZE + 0.009 * jolt * (63.0 * now).cos(),
-        walker.look.y - moved.y / GAZE + 0.032 * jolt + 0.0026 * tide * (1.9 * now).sin(),
-        -0.15 * moved.x + 0.019 * jolt + 0.014 * tide * (0.79 * now).cos(),
+        walker.look.y - moved.y / GAZE + 0.032 * jolt,
+        -0.15 * moved.x + 0.019 * jolt,
     );
 }
 

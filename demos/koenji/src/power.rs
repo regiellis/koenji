@@ -9,7 +9,7 @@ use std::collections::BTreeMap;
 use bevy::{gltf::GltfMaterialName, mesh::Indices, prelude::*, solari::prelude::RaytracingMesh3d};
 
 use crate::{
-    hole::{Beats, COLLAPSE, Hole},
+    hole::{Beats, Hole, RESTORE, STOP},
     station::{Dressing, LetLightThrough},
 };
 
@@ -249,7 +249,7 @@ fn flicker(lamp: &Lamp, hole: &Hole) -> f32 {
         Kind::Train => (0.0, 11.0),
     };
     if hole.closed < 0.0 {
-        let failing = hole.opened - hole.delay(along);
+        let failing = hole.opened - STOP - hole.delay(along);
         if (start..DIES).contains(&failing) {
             let failed = smoothstep(start, DIES, failing);
             let chance = noise(seed, (failing * rate).floor());
@@ -277,7 +277,7 @@ fn flicker(lamp: &Lamp, hole: &Hole) -> f32 {
         }
     } else if lamp.kind != Kind::Sign {
         // A tube strikes a few times before it holds.
-        let back = hole.closed - hole.delay(along) * 0.78 - (COLLAPSE + 0.28);
+        let back = hole.closed - hole.delay(along) * 0.78 - (RESTORE + 0.28);
         if (0.0..0.7).contains(&back) {
             let chance = noise(seed + 1.7, (back * rate).floor());
             if chance < 0.65 * (1.0 - back / 0.7) {
@@ -338,7 +338,7 @@ mod tests {
                     hole.opened = 8.0;
                     hole.closed = clock;
                 } else {
-                    hole.opened = clock;
+                    hole.opened = STOP + clock;
                 }
                 flicker(&lamp, &hole)
             })
@@ -378,7 +378,7 @@ mod tests {
 
     #[test]
     fn a_tube_strikes_as_the_power_returns() {
-        let back = COLLAPSE + 0.28;
+        let back = RESTORE + 0.28;
         assert!(goes_out_and_back(&run(Kind::Tube, back, back + 0.7, true)));
         assert_eq!(run(Kind::Tube, back + 1.0, back + 1.2, true), vec![0.0; 12]);
     }

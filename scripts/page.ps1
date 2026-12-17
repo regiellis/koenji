@@ -1,5 +1,5 @@
-# Makes the pictures and clips a demo's page shows, from the list in pages/<demo>/media.json, into
-# pages/<demo>/media/. Each run starts the demo in a release build at a fixed time step and takes
+# Makes the pictures and clips listed in the page's media.json in the adjacent media/ folder.
+# Each run starts the demo in a release build at a fixed time step and takes
 # every frame it names; a clip is every second frame of a stretch at 60 steps a second. Then ffmpeg
 # shrinks, crops and encodes. -Reuse encodes again from the frames of the last capture.
 param(
@@ -12,7 +12,7 @@ $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $false
 
 $root = Split-Path $PSScriptRoot
-$page = Join-Path $root "pages/$Demo"
+$page = & "$PSScriptRoot/demo-path.ps1" $Demo pages
 $media = Join-Path $page 'media'
 $film = Join-Path $root "target/page-film/$Demo"
 $list = Get-Content (Join-Path $page 'media.json') -Raw | ConvertFrom-Json -AsHashtable
@@ -80,10 +80,10 @@ foreach ($run in $list.runs) {
     }
 }
 
-# Captures of the original, taken in Chrome by pages/<demo>/original.mjs.
+# Captures of the original, taken in Chrome by the page's original.mjs.
 foreach ($name in ($list.originals ?? @{}).Keys) {
     $frames[$name] = Join-Path $root $list.originals[$name]
-    if (-not (Test-Path $frames[$name])) { throw "$name is missing: run node pages/$Demo/original.mjs" }
+    if (-not (Test-Path $frames[$name])) { throw "$name is missing: run node `"$page/original.mjs`"" }
     foreach ($width in 1200, 2400) {
         Invoke-Ffmpeg -i $frames[$name] -vf "scale=${width}:-2:flags=lanczos" -quality 84 (Join-Path $media "$name-$width.webp")
     }
@@ -99,4 +99,8 @@ foreach ($crop in ($list.crops ?? @())) {
         (Join-Path $media "$($crop.name).webp")
 }
 
+# The download, linked rather than copied: it is most of a gigabyte. `just package` makes it.
+$zip = Join-Path $root "site/media/$Demo-windows.zip"
+$link = Join-Path $media "$Demo-windows.zip"
+if ((Test-Path $zip) -and -not (Test-Path $link)) { New-Item -ItemType HardLink -Path $link -Target $zip | Out-Null }
 "Media in $media"

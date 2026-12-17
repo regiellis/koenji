@@ -29,7 +29,7 @@ use crate::{
     station::Dressing,
 };
 
-const SHADER: &str = "koenji/leaves.wesl";
+const SHADER: &str = "leaves.wesl";
 
 /// Metres on a side of one cell of the count.
 const CELL: f32 = 1.0;
@@ -132,7 +132,7 @@ fn sway(time: Res<Time>, live: Res<Live>, mut shadows: Query<(&Shade, &mut Globa
     }
 }
 
-/// Mirrors `Crowns` in assets/koenji/leaves.wesl.
+/// Mirrors `Crowns` in assets/leaves.wesl.
 #[derive(ShaderType, Clone, Copy, Default)]
 pub struct Crowns {
     /// The corner of the counted box, and its size, in metres.
@@ -156,7 +156,7 @@ pub struct Leaf {
 
 impl MaterialExtension for Leaf {
     fn deferred_vertex_shader() -> ShaderRef {
-        "koenji/wind.wesl".into()
+        "wind.wesl".into()
     }
 
     fn fragment_shader() -> ShaderRef {

@@ -9,8 +9,8 @@ import bevy_pbr::render::mesh_view_bindings::{view, globals};
 
 // Mirrors `Embers` in demos/koenji/src/debris.rs.
 struct Embers {
-    opened: f32,
-    closed: f32,
+    since_tear: f32,
+    rush: f32,
     night: f32,
     seconds: f32,
     summer: f32,
@@ -106,15 +106,15 @@ fn vertex(corner: Corner) -> Spark {
         out.slant = 1.0;
         return out;
     }
-    if start.y < 0.0 { return out; }
+    if start.y < 0.0 || embers.since_tear < 0.0 || embers.night <= 0.0 { return out; }
     out.tint = vec3(1.0, 0.283, 0.038);
     // Out over the tracks there is more air to climb.
     let air = smoothstep(3.9, 4.6, abs(start.x));
-    let age = embers.opened - 0.78 - start.y * 3.42;
-    let v = clamp(age * 0.19, 0.0, 1.0);
-    var rush = 0.0;
-    if embers.closed >= 0.0 { rush = smoothstep(0.0, 2.0, embers.closed); }
-    let k = v * v * (3.0 - 2.0 * v) + rush;
+    let age = embers.since_tear - fract(phase * 0.72) * 1.8;
+    if age < 0.0 { return out; }
+    let v = clamp(age * 0.32, 0.0, 1.0);
+    let rush = embers.rush;
+    let k = v * (2.0 - v) + rush;
     let swirl = embers.seconds;
     let at = vec3(start.x, start.y * (3.6 + air * 15.0) * k, start.z) + k * vec3(
         sin(phase + swirl) * 0.43 + rush * 2.1,

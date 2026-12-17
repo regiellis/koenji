@@ -1,12 +1,12 @@
 //! What the station sounds like, and what the hole does to it. The sounds are in
-//! assets/koenji/sound; `SOURCE.md` there says where they came from.
+//! assets/sound; `SOURCE.md` there says where they came from.
 
 use bevy::{audio::Volume, prelude::*};
 
 use crate::{
     cover::Loading,
     era::Year,
-    hole::{Beats, COLLAPSE, Hole, REVEAL},
+    hole::{Beats, COLLAPSE, Hole, RESTORE, REVEAL, STOP},
     station::{TRAIN_LENGTH, Timetable},
 };
 
@@ -65,8 +65,15 @@ struct Sounds {
 #[derive(Component)]
 struct Announcement;
 
+/// These recordings have long tails. Cut them back before the next beat.
+#[derive(Component)]
+enum Accent {
+    Brake,
+    Collapse,
+}
+
 fn load(mut commands: Commands, assets: Res<AssetServer>) {
-    let sound = |name: &str| assets.load(format!("koenji/sound/{name}.ogg"));
+    let sound = |name: &str| assets.load(format!("sound/{name}.ogg"));
     for (bed, name) in [
         (Bed::Evening, "evening"),
         (Bed::Station, "station"),
@@ -132,7 +139,8 @@ fn mix(
     muted: Res<Muted>,
     timetable: Res<Timetable>,
     eye: Single<&GlobalTransform, With<Camera3d>>,
-    mut beds: Query<(&Bed, &mut AudioSink)>,
+    mut beds: Query<(&Bed, &mut AudioSink), Without<Accent>>,
+    mut accents: Query<(Entity, &Accent, &mut AudioSink), Without<Announcement>>,
     mut announcements: Query<(Entity, &mut AudioSink), (With<Announcement>, Without<Bed>)>,
 ) {
     // One year gives way to the other as the front passes.
@@ -152,6 +160,21 @@ fn mix(
     } else {
         0.0
     };
+    for (entity, accent, mut sink) in &mut accents {
+        let level = match accent {
+            Accent::Brake => {
+                let build = (hole.opened / STOP).min(1.0);
+                let release = ((STOP + 0.36 - hole.opened) / 0.48).clamp(0.0, 1.0);
+                (0.34 + 0.42 * build) * release * now
+            }
+            Accent::Collapse => ((COLLAPSE + 0.85 - hole.closed) / 0.6).clamp(0.0, 1.0),
+        };
+        if hole.opened < 0.0 || level <= 0.0 {
+            commands.entity(entity).despawn();
+            continue;
+        }
+        sink.set_volume(Volume::Linear(if muted.0 { 0.0 } else { level }));
+    }
     for (entity, mut sink) in &mut announcements {
         // The loudspeakers are on the power that fails, and it never comes back mid-sentence.
         if lit < 0.05 {
@@ -196,6 +219,15 @@ fn cue(
     if opened - was_opened > 1.5 || closed - was_closed > 1.5 {
         return;
     }
+    let opening = |at: f32| was_opened < at && opened >= at;
+    let powered = !crate::is_ruined();
+    if powered && opening(0.05) && !muted.0 {
+        commands.spawn((
+            Accent::Brake,
+            AudioPlayer(sounds.brakes.clone()),
+            PlaybackSettings::DESPAWN.with_volume(Volume::Linear(0.34)),
+        ));
+    }
     let mut play = |sound: &Handle<AudioSource>, level: f32| {
         if muted.0 {
             return;
@@ -205,13 +237,10 @@ fn cue(
             PlaybackSettings::DESPAWN.with_volume(Volume::Linear(level)),
         ));
     };
-    let opening = |at: f32| was_opened < at && opened >= at;
     let closing = |at: f32| was_closed < at && closed >= at;
     // In 2126 there is no train to brake and no power to cut.
-    let powered = !crate::is_ruined();
-
-    if powered && opening(0.05) {
-        play(&sounds.brakes, 0.35);
+    if powered && opening(STOP - 0.1) {
+        play(&sounds.jolt, 0.85);
     }
     // The lamps nearest go first, the rest further off and later. Each file sputters for 0.5 s
     // before it dies, when the lamps do.
@@ -220,23 +249,24 @@ fn cue(
         .iter()
         .zip([(0.0, 0.7), (8.0, 0.4), (16.0, 0.25)])
     {
-        if powered && opening(0.06 + hole.delay(hole.origin + along)) {
+        if powered && opening(STOP + 0.06 + hole.delay(hole.origin + along)) {
             play(sound, level);
         }
     }
     // Each file's impact is 0.1 s in.
-    if opening(0.58) {
-        play(&sounds.jolt, 0.6);
-    }
     if opening(REVEAL - 0.1) {
         play(&sounds.tear, 1.0);
     }
     // The collapse file swells for 1.3 s and is cut to land on the beat from the start of the
     // closing; the lights come back 0.2 s into the restore file.
-    if closing(0.0) {
-        play(&sounds.collapse, 1.0);
-    }
-    if powered && closing(COLLAPSE + 0.13) {
+    if powered && closing(RESTORE + 0.13) {
         play(&sounds.restore, 0.8);
+    }
+    if closing(0.0) && !muted.0 {
+        commands.spawn((
+            Accent::Collapse,
+            AudioPlayer(sounds.collapse.clone()),
+            PlaybackSettings::DESPAWN,
+        ));
     }
 }

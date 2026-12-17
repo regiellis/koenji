@@ -1,9 +1,6 @@
-//! What the hole lifts: embers rising from the platform, and what its wind takes from where it really
-//! is. A Japanese platform is kept clean, so nothing lies about to be lifted: tickets and receipts blow
-//! out of the recycling bins, an evening paper left on a seat comes apart page by page, and leaves are
-//! torn from the street trees, or in 2126 from the crowns over the ruins. Each waits unseen where it
-//! is until the wind reaches it, is drawn in and swirled round the walker while the hole is open,
-//! flutters down as it collapses, and lies where it lands until the walk restarts.
+//! A braking train stirs loose scraps under the platform doors and lifts sheets from a folded
+//! newspaper. Leaves come from the street trees or, in 2126, from the crowns over the ruins.
+//! The tear takes most of the loose pieces. What escapes settles on the ground.
 
 use std::f32::consts::{FRAC_PI_2, TAU};
 
@@ -22,33 +19,31 @@ use bevy::{
 
 use crate::{
     era::{Era, Live, Travel, era_of},
-    hole::{Beats, COLLAPSE, Event, Hole},
+    hole::{Beats, COLLAPSE, Event, Hole, REVEAL, STOP},
     station::Dressing,
 };
 
 const EMBERS: u32 = 12_000;
-const SHADER: &str = "koenji/embers.wesl";
+const SHADER: &str = "embers.wesl";
 
-/// The recycling bins, from the original's `stationDrinks.ts`: which way each faces across the
-/// platform, and where it stands along it. Each has two round mouths in its face.
-const BINS: [(f32, f32); 2] = [(1.0, 5.57), (-1.0, -29.38)];
-const TICKETS_PER_BIN: u32 = 40;
-const RECEIPTS_PER_BIN: u32 = 20;
+/// Each side of the station has 21 door openings, spaced five metres apart.
+const GATE_X: f32 = 3.9;
+const GATE_SPACING: f32 = 5.0;
 /// The evening paper left on a seat, from the original's `station.ts`, and the pages it comes apart
 /// into.
 const NEWSPAPER: Vec3 = Vec3::new(0.374, 0.458, -3.97);
-const PAGES: u32 = 12;
+const PAGES: u32 = 8;
 /// Leaves torn from the street trees in 2026, and from the crowns over the ruins in 2126.
 const LEAVES: [u32; 2] = [300, 420];
 /// How far along the platform a crown may be for its leaves to come.
 const CROWN_REACH: f32 = 55.0;
 
-/// How far out toward the hole, from where the walker stood, the air is drawn in and turns. The
-/// litter is carried away from the walker and up toward the hole, in front of them as they look.
-const VORTEX: f32 = 10.0;
+/// Beyond this distance the pieces are too small to resolve against the disc.
+const CAPTURE_DISTANCE: f32 = 85.0;
 
 /// The ground a piece comes to rest on: the platform, the ballast beside it, and the street below.
-const PLATFORM: Vec2 = Vec2::new(3.433, 53.34);
+// The walkable area ends before the doors, but the deck continues underneath them.
+const PLATFORM: Vec2 = Vec2::new(4.25, 54.0);
 const BALLAST: (f32, f32) = (8.4, -1.33);
 const STREET: f32 = -7.36;
 
@@ -70,11 +65,11 @@ impl Plugin for DebrisPlugin {
     }
 }
 
-/// Mirrors `Embers` in assets/koenji/embers.wesl.
+/// Mirrors `Embers` in assets/embers.wesl.
 #[derive(ShaderType, Clone, Copy, Default)]
 struct Embers {
-    opened: f32,
-    closed: f32,
+    since_tear: f32,
+    rush: f32,
     night: f32,
     seconds: f32,
     summer: f32,
@@ -189,9 +184,9 @@ fn spawn_embers(
 fn stir(live: Res<Live>, hole: Res<Hole>, mut embers: ResMut<Assets<EmberMaterial>>) {
     for (_, material) in embers.iter_mut() {
         material.embers = Embers {
-            opened: hole.opened,
-            closed: hole.closed,
-            night: hole.night,
+            since_tear: hole.opened - REVEAL,
+            rush: smoothstep(0.0, COLLAPSE, hole.closed),
+            night: hole.night * (1.0 - smoothstep(COLLAPSE - 0.08, COLLAPSE + 0.12, hole.closed)),
             seconds: hole.opened.max(0.0),
             summer: live.0.age() * (1.0 - hole.night),
             to_sun: crate::sky::direction_to_sun(),
@@ -237,10 +232,11 @@ impl Stuff {
 
 #[derive(Clone, Copy, PartialEq, Debug)]
 enum State {
-    /// Unseen where it waits: in a bin, in the paper, in a crown.
+    /// Unseen where it waits: under a door, in the paper, in a crown.
     Home,
     Flying,
     Lying,
+    Taken,
 }
 
 /// One piece of litter or leaf.
@@ -249,7 +245,7 @@ struct Piece {
     stuff: Stuff,
     /// Where it waits, once known: a crown's leaves are found as the trees load.
     home: Option<Vec3>,
-    /// Which way the wind first takes it out of where it waits.
+    /// Local draft before a piece clears the door, seat or crown.
     out: Vec3,
     /// Seconds into the opening when the wind reaches it.
     release: f32,
@@ -271,7 +267,7 @@ impl Piece {
         Self {
             stuff,
             home: None,
-            out: Vec3::Y,
+            out: Vec3::ZERO,
             release: 0.0,
             reach: 2.0,
             seed: dice.roll(),
@@ -288,19 +284,71 @@ impl Piece {
             aloft: 0.0,
         }
     }
+
+    /// Small scraps are caught flat under the door leaves and the intervening panels.
+    /// Jitter the positions along each section and stagger both sides independently.
+    fn scrap(side: f32, section: i32, dice: &mut Dice) -> Self {
+        let (stuff, size) = if dice.roll() < 0.65 {
+            (Stuff::Ticket, Vec3::new(0.12, 0.06, 1.0))
+        } else {
+            (Stuff::Receipt, Vec3::new(0.06, 0.16, 1.0))
+        };
+        let mut piece = Self::new(stuff, size, dice);
+        let z = section as f32 * GATE_SPACING * 0.5 + dice.between(-0.65, 0.65);
+        piece.home = Some(Vec3::new(side * GATE_X, 0.006, z));
+        piece.out = Vec3::new(
+            -side * dice.between(0.9, 1.6),
+            0.0,
+            dice.between(-0.42, 0.65),
+        );
+        // Some scraps catch the first draft. Others stay pinned until the last car slows.
+        piece.release = 0.25 + dice.roll().powi(2) * (STOP - 0.75);
+        piece.reach = dice.between(1.05, 2.7);
+        piece
+    }
+
+    fn lift_off(&mut self, home: Vec3) {
+        if self.state == State::Home {
+            self.at = home;
+            self.turn = match self.stuff {
+                Stuff::Page => Quat::from_rotation_x(-FRAC_PI_2),
+                Stuff::Leaf => Quat::IDENTITY,
+                _ => Quat::from_rotation_y(self.seed * TAU) * Quat::from_rotation_x(-FRAC_PI_2),
+            };
+        }
+        self.velocity = Vec3::ZERO;
+        // A page already on the ground stays unfolded on a second pass.
+        self.aloft = if self.state == State::Lying && self.stuff == Stuff::Page {
+            0.5
+        } else {
+            0.0
+        };
+        self.state = State::Flying;
+    }
 }
 
 /// The air the hole stirs, at one moment.
 struct Wind {
     /// From 0 in still air to 1 while the hole is open.
     gust: f32,
-    /// Where the air is drawn in toward and swirls round: out from the walker under the hole.
+    /// The eye at the start of the event and the direction of the singularity.
     centre: Vec3,
+    toward: Vec3,
     /// Seconds into the opening, which drive the swirl.
     clock: f32,
 }
 
 impl Wind {
+    // Stagger the pull. A quarter of the pieces lose lift instead, close to the platform.
+    fn lift(&self, piece: &Piece) -> f32 {
+        if piece.seed < 0.25 {
+            let drop = REVEAL + 1.0 + 16.0 * piece.seed;
+            self.gust * (1.0 - smoothstep(drop, drop + 0.65, self.clock))
+        } else {
+            self.gust
+        }
+    }
+
     fn air(&self, piece: &Piece) -> Vec3 {
         let p = piece.at;
         let t = self.clock;
@@ -310,16 +358,50 @@ impl Wind {
             0.5 * (p.x * 0.8 + t * 1.3 + s * 2.0).sin(),
             (p.x * 0.41 + t * 0.9 + s).cos() + 0.5 * (p.y * 1.1 - t * 1.4).cos(),
         );
-        // Drawn in toward the foot of the hole, faster from farther, and round it.
-        let from = Vec3::new(self.centre.x - p.x, 0.0, self.centre.z - p.z);
-        let inflow = from.normalize_or_zero() * (from.length() * 0.16).min(3.2);
+        // Spiral into the walker's field of view at shoulder height before the sky opens.
+        let drift = smoothstep(STOP - 0.5, REVEAL, t);
+        let target = self.centre + Vec3::new(1.8 * drift, 0.0, -3.8);
+        let from = (target - p) * Vec3::new(1.0, 0.0, 1.0);
+        let inflow = (from * 0.58).clamp_length_max(6.5);
         let around = Vec3::new(-from.z, 0.0, from.x).normalize_or_zero();
-        let lift = 2.4 * (1.0 - smoothstep(piece.reach - 0.6, piece.reach + 0.6, p.y)) - 0.6;
-        let stirred = swirl * 1.6 + inflow + around * 1.1 + Vec3::Y * lift;
+        let (drag, sink) = piece.stuff.drag_and_sink();
+        let lift = sink / drag + ((piece.reach - p.y) * 1.45).clamp(-2.5, 2.5);
+        let mut stirred = swirl * 1.1 + inflow + around * 0.92 + Vec3::Y * lift;
+        // The draft reaches each piece locally. It slides flat first, then catches an
+        // edge and lifts. Only loose paper responds to the stronger cross-platform wind.
+        if piece.aloft < 2.0 && t < REVEAL {
+            let local = match piece.stuff {
+                Stuff::Ticket | Stuff::Receipt => {
+                    let rise = smoothstep(0.41, 0.85 + piece.seed * 0.38, piece.aloft);
+                    piece.out + Vec3::Y * (sink / drag + rise * 1.95)
+                }
+                Stuff::Page => piece.out + Vec3::Y * (sink / drag + 0.9),
+                Stuff::Leaf => piece.out + Vec3::Y * (sink / drag),
+            };
+            let free = if piece.stuff == Stuff::Page {
+                smoothstep(0.38, 1.20, piece.aloft)
+            } else {
+                smoothstep(0.85, 1.95, piece.aloft)
+            };
+            stirred = local.lerp(stirred, free);
+        }
+        if piece.seed >= 0.25 && t >= REVEAL {
+            // Accelerate along the sightline. Pull the transverse offset inward so even
+            // leaves coming from the street converge on the centre of the disc.
+            let age = (t - REVEAL - (piece.seed - 0.25) * 3.4).max(0.0);
+            let offset = p - self.centre;
+            let off_axis = offset - self.toward * offset.dot(self.toward);
+            let speed = (3.0 + age * age * 3.2).min(48.0);
+            let pull = self.toward * speed - (off_axis * 1.45).clamp_length_max(22.0)
+                + self.toward.cross(off_axis) * 0.65
+                + Vec3::Y * (sink / drag);
+            stirred = stirred.lerp(pull, smoothstep(0.0, 0.65, age));
+        }
         // In still air a falling sheet swings from side to side.
         let sway =
             Vec3::new((t * 2.7 + s * 3.0).sin(), 0.0, (t * 2.1 + s).cos()) * piece.stuff.flutter();
-        stirred * self.gust + sway * (1.0 - self.gust)
+        let gust = self.lift(piece);
+        stirred * gust + sway * (1.0 - gust)
     }
 }
 
@@ -341,13 +423,19 @@ fn carry(piece: &mut Piece, wind: &Wind, step: f32) {
     piece.velocity += ((air - piece.velocity) * drag - Vec3::Y * sink) * step;
     piece.at += piece.velocity * step;
     piece.aloft += step;
+    if wind.clock >= REVEAL && (piece.at - wind.centre).dot(wind.toward) >= CAPTURE_DISTANCE {
+        piece.state = State::Taken;
+        return;
+    }
     // It tumbles faster the faster it goes.
-    let pace = 0.25 + 0.75 * (piece.velocity.length() / 2.0).min(1.0);
+    let clearance = (piece.at.y - ground(piece.at)).max(0.0);
+    let loose = smoothstep(0.01, 0.16, clearance) * smoothstep(0.0, 0.65, piece.aloft);
+    let pace = loose * (0.25 + 0.75 * (piece.velocity.length() / 2.0).min(1.0));
     piece.turn = (piece.turn * Quat::from_scaled_axis(piece.spin * pace * step)).normalize();
     let floor = ground(piece.at) + 0.003 + piece.seed * 0.004;
     if piece.at.y < floor {
         piece.at.y = floor;
-        if wind.gust < 0.15 {
+        if wind.lift(piece) < 0.15 {
             // Comes to rest flat, whichever face up, turned as it fell.
             let (yaw, ..) = piece.turn.to_euler(EulerRot::YXZ);
             let face = if piece.seed > 0.5 {
@@ -412,11 +500,11 @@ fn spawn_litter(
             ..default()
         })
     };
-    let ticket_look = paper("koenji/ticket.png");
-    let receipt_look = paper("koenji/receipt.png");
-    let page_look = paper("koenji/newsprint.png");
+    let ticket_look = paper("ticket.png");
+    let receipt_look = paper("receipt.png");
+    let page_look = paper("newsprint.png");
     let leaf_look = materials.add(StandardMaterial {
-        base_color_texture: Some(assets.load("koenji/leaf.png")),
+        base_color_texture: Some(assets.load("leaf.png")),
         alpha_mode: AlphaMode::Mask(0.5),
         perceptual_roughness: 0.7,
         reflectance: 0.3,
@@ -455,23 +543,10 @@ fn spawn_litter(
             ));
         };
         if era == Era::Now {
-            for (side, z) in BINS {
-                for i in 0..TICKETS_PER_BIN + RECEIPTS_PER_BIN {
-                    let is_ticket = i < TICKETS_PER_BIN;
-                    let (stuff, size) = if is_ticket {
-                        (Stuff::Ticket, Vec3::new(0.12, 0.06, 1.0))
-                    } else {
-                        (Stuff::Receipt, Vec3::new(0.06, 0.16, 1.0))
-                    };
-                    let mut piece = Piece::new(stuff, size, &mut dice);
-                    // Just inside one of its two mouths, out of sight.
-                    let mouth = if i % 2 == 0 { 0.141 } else { -0.141 };
-                    piece.home = Some(Vec3::new(side * 0.42, 0.88, z - mouth * side));
-                    piece.out = Vec3::new(side * 1.6, 0.9, 0.0);
-                    // A bin empties over several seconds, not all at once.
-                    piece.release = dice.between(1.0, 6.5);
-                    piece.reach = dice.between(1.0, 6.0);
-                    let look = if is_ticket {
+            for side in [-1.0, 1.0] {
+                for section in -20..=20 {
+                    let piece = Piece::scrap(side, section, &mut dice);
+                    let look = if piece.stuff == Stuff::Ticket {
                         ticket_look.clone()
                     } else {
                         receipt_look.clone()
@@ -479,13 +554,12 @@ fn spawn_litter(
                     place(piece, paper_card.clone(), look);
                 }
             }
-            for _ in 0..PAGES {
+            for i in 0..PAGES {
                 let mut piece = Piece::new(Stuff::Page, Vec3::new(0.33, 0.44, 1.0), &mut dice);
                 piece.home = Some(NEWSPAPER);
-                piece.out = Vec3::new(dice.between(-0.6, 0.6), 1.2, dice.between(-0.6, 0.6));
-                piece.release = dice.between(0.9, 3.5);
-                piece.reach = dice.between(1.5, 5.5);
-                piece.turn = Quat::from_rotation_x(-FRAC_PI_2);
+                piece.out = Vec3::new(dice.between(0.65, 1.3), 0.0, dice.between(0.35, 1.45));
+                piece.release = 0.20 + i as f32 * 0.43 + dice.between(0.0, 0.18);
+                piece.reach = dice.between(1.25, 2.6);
                 place(piece, paper_card.clone(), page_look.clone());
             }
         }
@@ -554,7 +628,7 @@ fn gather(
         piece.home = Some(home);
         piece.out = Vec3::new(-home.x.signum() * 1.2, 0.6, 0.0);
         // Leaves near the walker's end of town go first; the wind takes them over seconds.
-        piece.release = dice.between(0.8, 5.0);
+        piece.release = dice.between(0.15, STOP + 0.6);
         piece.reach = home.y.max(0.5) + dice.between(-1.0, 3.0);
     }
 }
@@ -588,19 +662,20 @@ fn blow(
     let is_open = hole.opened >= 0.0 && event.is_seen(*live);
     let gust = if is_open {
         let fading = if hole.closed >= 0.0 {
-            1.0 - smoothstep(0.0, COLLAPSE, hole.closed)
+            1.0 - smoothstep(COLLAPSE - 0.18, COLLAPSE, hole.closed)
         } else {
             1.0
         };
-        smoothstep(0.5, 2.3, hole.opened) * fading
+        smoothstep(0.0, 0.55, hole.opened) * fading
     } else {
         0.0
     };
     let eye = eye.translation();
-    let under = Vec3::new(hole.toward.x, 0.0, hole.toward.z).normalize_or_zero();
+
     let wind = Wind {
         gust,
-        centre: Vec3::new(eye.x, 0.0, hole.origin) + under * VORTEX,
+        centre: Vec3::new(eye.x, eye.y, hole.origin),
+        toward: hole.toward,
         clock: hole.opened.max(0.0),
     };
     for (mut piece, mut place, root) in &mut pieces {
@@ -608,21 +683,18 @@ fn blow(
             continue;
         }
         match piece.state {
+            State::Taken => continue,
             State::Home | State::Lying => {
-                let is_due = is_open && gust > 0.3 && hole.opened >= piece.release;
+                let is_due = is_open && wind.lift(&piece) > 0.3 && hole.opened >= piece.release;
                 if let (true, Some(home)) = (is_due, piece.home) {
-                    if piece.state == State::Home {
-                        piece.at = home;
-                        piece.velocity = piece.out;
-                        piece.aloft = 0.0;
-                    } else {
-                        piece.velocity = Vec3::Y * 1.5;
-                        piece.aloft = 1.0;
-                    }
-                    piece.state = State::Flying;
+                    piece.lift_off(home);
                 }
             }
             State::Flying => carry(&mut piece, &wind, step),
+        }
+        if piece.state == State::Taken {
+            place.scale = Vec3::ZERO;
+            continue;
         }
         if piece.state == State::Home {
             continue;
@@ -658,16 +730,50 @@ mod tests {
     }
 
     #[test]
+    fn scraps_slide_clear_of_both_door_lines_before_lifting() {
+        let mut dice = Dice(172_446);
+        let mut wind = Wind {
+            gust: 1.0,
+            centre: Vec3::new(2.36, 1.56, 10.26),
+            toward: Hole::default().toward,
+            clock: 0.0,
+        };
+        for side in [-1.0, 1.0] {
+            for section in -20..=20 {
+                let mut scrap = Piece::scrap(side, section, &mut dice);
+                let home = scrap.home.unwrap();
+                assert_eq!(home.x.abs(), GATE_X);
+                assert_eq!(ground(home), 0.0);
+                scrap.lift_off(home);
+                assert_eq!(scrap.velocity, Vec3::ZERO);
+                for frame in 0..90 {
+                    wind.clock = scrap.release + frame as f32 / 60.0;
+                    carry(&mut scrap, &wind, 1.0 / 60.0);
+                    if frame < 24 {
+                        assert!(scrap.at.y < 0.01);
+                        assert!((scrap.turn * Vec3::Z).y > 0.99);
+                    }
+                    if scrap.at.y > 0.04 {
+                        assert!(scrap.at.x.abs() < GATE_X - 0.24);
+                    }
+                }
+                assert!(scrap.at.y > 0.2);
+            }
+        }
+    }
+
+    #[test]
     fn the_wind_lifts_a_page_and_it_comes_down_to_lie_on_the_platform() {
         let mut page = piece(Stuff::Page);
         page.reach = 4.0;
         let mut wind = Wind {
             gust: 1.0,
-            centre: Vec3::ZERO,
+            centre: Vec3::new(0.0, 0.0, 3.0),
+            toward: Vec3::NEG_Z,
             clock: 0.0,
         };
         let mut highest: f32 = 0.0;
-        for _ in 0..600 {
+        for _ in 0..300 {
             wind.clock += 1.0 / 60.0;
             carry(&mut page, &wind, 1.0 / 60.0);
             highest = highest.max(page.at.y);
@@ -684,6 +790,32 @@ mod tests {
         assert_eq!(page.state, State::Lying);
         assert!((page.at.y - ground(page.at)).abs() < 0.01);
         assert!((page.turn * Vec3::Z).y.abs() > 0.99, "lying flat");
+    }
+
+    #[test]
+    fn the_tear_takes_some_pages_and_leaves_others_on_the_ground() {
+        for (seed, expected) in [(0.1, State::Lying), (0.55, State::Taken)] {
+            let mut page = piece(Stuff::Page);
+            page.seed = seed;
+            let mut wind = Wind {
+                gust: 1.0,
+                centre: Vec3::new(1.0, 1.56, 3.0),
+                toward: Hole::default().toward,
+                clock: 0.0,
+            };
+            for frame in 0..840 {
+                wind.clock = frame as f32 / 60.0;
+                carry(&mut page, &wind, 1.0 / 60.0);
+                if wind.clock < REVEAL {
+                    assert_eq!(page.state, State::Flying);
+                    assert!(page.at.distance(wind.centre) < 7.0);
+                }
+                if page.state != State::Flying {
+                    break;
+                }
+            }
+            assert_eq!(page.state, expected);
+        }
     }
 
     #[test]

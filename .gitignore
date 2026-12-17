@@ -1,10 +1,7 @@
 /target/
-/.claude/settings.local.json
 /.sdk/
-/assets/*/scans/
 /site/media/
-/pages/*/media/
-!/pages/koenji/media/
-/pages/koenji/media/*
-!/pages/koenji/media/*.webp
-!/pages/koenji/media/*.mp4
+/demos/koenji/assets/scans/
+/demos/koenji/pages/media/*
+!/demos/koenji/pages/media/*.webp
+!/demos/koenji/pages/media/*.mp4

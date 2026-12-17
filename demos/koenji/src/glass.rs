@@ -1,5 +1,5 @@
 //! The panes of the platform gates, the drink machines and the train. Light passes through them, and
-//! assets/koenji/glass.wesl traces what they mirror.
+//! assets/glass.wesl traces what they mirror.
 
 use bevy::{
     gltf::GltfMaterialName,
@@ -18,7 +18,7 @@ use crate::{
     sky::{self, Sky},
 };
 
-const SHADER: &str = "koenji/glass.wesl";
+const SHADER: &str = "glass.wesl";
 
 pub struct GlassPlugin;
 
@@ -36,7 +36,7 @@ impl Plugin for GlassPlugin {
     }
 }
 
-/// Mirrors `Glass` in assets/koenji/glass.wesl.
+/// Mirrors `Glass` in assets/glass.wesl.
 #[derive(ShaderType, Clone, Copy)]
 struct Glass {
     /// The colour of the glass, or of the dirt on it, and how much of it there is.

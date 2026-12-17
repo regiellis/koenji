@@ -8,8 +8,11 @@
   const photos = new Map();
   const slide = stage.querySelector('input');
   const divider = full.querySelector('input');
-  // A checkout includes the films but omits the Windows archive.
-  // The exporter enables the download only when given a release URL.
+  const download = document.querySelector('.download');
+  if (location.protocol === 'file:' && download) {
+    download.hidden = false;
+    $('unavailable').hidden = true;
+  }
 
   // Keep both sliders usable at the edges, including when the images are zoomed.
   function setCut(input, value) {

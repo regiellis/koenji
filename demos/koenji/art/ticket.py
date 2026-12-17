@@ -1,5 +1,5 @@
 """Draws the paper ticket that lifts off the platform while the hole is open: the front in the top
-half of the picture, the magnetic back in the bottom half. Writes assets/koenji/ticket.png."""
+half of the picture, the magnetic back in the bottom half. Writes demos/koenji/assets/ticket.png."""
 
 import math
 import sys
@@ -44,7 +44,7 @@ def back() -> Image.Image:
 
 
 def main() -> None:
-    out = Path(sys.argv[1] if len(sys.argv) > 1 else "assets/koenji/ticket.png")
+    out = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parents[1] / "assets/ticket.png"
     sheet = Image.new("RGB", (W, H * 2))
     sheet.paste(front(), (0, 0))
     sheet.paste(back(), (0, H))

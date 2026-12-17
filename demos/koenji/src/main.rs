@@ -2,7 +2,7 @@
 //! between the years, and `2126` starts in the later one.
 //!
 //! The station and the idea come from norio's `tokyo-platform`, which bakes its light. Here every
-//! ray is traced as you walk. Sources and licences: assets/koenji/SOURCE.md.
+//! ray is traced as you walk. Sources and licences: assets/SOURCE.md.
 
 mod air;
 mod cover;
@@ -27,6 +27,7 @@ mod walk;
 mod water;
 
 use bevy::{
+    asset::io::file::FileAssetReader,
     camera::Exposure,
     core_pipeline::tonemapping::Tonemapping,
     pbr::ScreenSpaceTransmission,
@@ -41,7 +42,13 @@ pub fn is_ruined() -> bool {
 }
 
 fn main() -> AppExit {
-    demo_kit::demo_app("koenji")
+    // Cargo uses the workspace root. Packaged builds load assets beside the executable.
+    let mut assets = AssetPlugin::default();
+    let local = "demos/koenji/assets";
+    if FileAssetReader::get_base_path().join(local).is_dir() {
+        assets.file_path = local.into();
+    }
+    demo_kit::demo_app_with_assets("koenji", assets)
         .insert_resource(ClearColor(Color::BLACK))
         .insert_resource(GlobalAmbientLight::NONE)
         .add_plugins((

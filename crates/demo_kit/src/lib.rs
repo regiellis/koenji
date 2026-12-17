@@ -33,6 +33,11 @@ use bevy::{
 ///
 /// Loading Solari costs a demo nothing until its camera carries `SolariLighting`.
 pub fn demo_app(title: &str) -> App {
+    demo_app_with_assets(title, AssetPlugin::default())
+}
+
+/// The same app with a demo-specific asset root.
+pub fn demo_app_with_assets(title: &str, assets: AssetPlugin) -> App {
     let settings = WgpuSettings {
         // Ray query and DLSS are only usable through Vulkan. WGPU_BACKEND still wins, for debugging.
         backends: Some(Backends::from_env().unwrap_or(Backends::VULKAN)),
@@ -44,6 +49,7 @@ pub fn demo_app(title: &str) -> App {
     app.insert_resource(DlssProjectId(uuid!("8daf878b-7d5c-4a23-a63c-47fdfee9feae")));
     app.add_plugins((
         DefaultPlugins
+            .set(assets)
             .set(WindowPlugin {
                 primary_window: Some(Window {
                     title: title.into(),

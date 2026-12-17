@@ -1,6 +1,6 @@
 //! The water of 2126: the flooded track bed, and the puddles in the hollows of the platform. Where
 //! they lie and how they move follows the original's `waterline.ts` and `ripples.ts`;
-//! assets/koenji/water.wesl shades them.
+//! assets/water.wesl shades them.
 
 use bevy::{
     asset::RenderAssetUsages,
@@ -22,7 +22,7 @@ use crate::{
     sky::{self, Sky},
 };
 
-const SHADER: &str = "koenji/water.wesl";
+const SHADER: &str = "water.wesl";
 /// Heights of the two waters, from the top of the paving.
 const TRACK_LEVEL: f32 = -0.5;
 const PUDDLE_LEVEL: f32 = 0.008;
@@ -64,7 +64,7 @@ fn survey(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
     });
 }
 
-/// Mirrors `Water` in assets/koenji/water.wesl.
+/// Mirrors `Water` in assets/water.wesl.
 #[derive(ShaderType, Clone, Copy)]
 struct Water {
     to_sun: Vec3,

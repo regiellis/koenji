@@ -17,11 +17,11 @@ struct Hole {
     opened: f32,
     closed: f32,
     origin: f32,
+    wave_age: f32,
+    wave_strength: f32,
+    ignition: f32,
+    flare: f32,
 }
-
-/// Seconds into the opening when it tears open, and into the closing when it is gone. As in hole.rs.
-const REVEAL: f32 = 2.05;
-const COLLAPSE: f32 = 1.31;
 
 /// Angle from the middle of the shadow to its edge, fully open.
 const SHADOW: f32 = 0.13;
@@ -142,19 +142,42 @@ fn dark_sky(ray: vec3<f32>, evening: vec3<f32>, hole: Hole, has_stars: bool) -> 
     return mix(evening, dark, hole.night);
 }
 
-/// The wave that goes out across the sky as the hole tears open and as it collapses: a ring of fire
-/// around it, widening.
+/// Broken filaments light along the future disc plane before there is a shadow.
+/// Evaluate them in direction space so they also appear in glass and train windows.
+fn ignite(ray: vec3<f32>, hole: Hole) -> vec3<f32> {
+    let energy = hole.ignition;
+    if energy <= 0.0 || dot(ray, hole.toward) < 0.90 { return vec3(0.0); }
+    let east = normalize(cross(hole.axis, hole.toward));
+    let p = vec2(dot(ray, east), dot(ray, cross(hole.toward, east)));
+    let t = hole.seconds;
+    let extent = 0.018 + 0.31 * energy;
+    let along = abs(p.x) / extent;
+    let envelope = 1.0 - smoothstep(0.18, 1.0, along);
+    let q = vec3(p.x * 36.0, t * 8.0, 7.3);
+    let bend = layers(q, 4) - 0.5;
+    let seam = abs(p.y + bend * (0.009 + abs(p.x) * 0.34));
+    let heat = smoothstep(0.26, 0.8, noise(q * 0.57)) * envelope;
+    let thread = exp(-seam * 780.0) + 0.11 * exp(-seam * 90.0);
+    let r = length(p);
+    let ring = abs(r - SHADOW * (0.18 + 0.82 * energy) - 0.018 * bend);
+    let arc = smoothstep(0.46, 0.72, noise(vec3(p * 31.0, t * 5.0))) * exp(-ring * 430.0);
+    let core = exp(-r * 75.0) * (0.45 + 1.6 * noise(q));
+    return energy * (vec3(1.0, 0.34, 0.065) * (heat * thread * 3.0 + arc)
+        + vec3(1.0, 0.81, 0.52) * core);
+}
+
+/// A faint pressure front, then hot shells at the tear and the snap.
 fn shock(ray: vec3<f32>, hole: Hole) -> vec3<f32> {
-    var since = hole.opened - REVEAL;
-    var strength = 1.0;
-    if hole.closed >= COLLAPSE {
-        since = hole.closed - COLLAPSE;
-        strength = 0.7;
-    }
-    if since < 0.0 || hole.opened < 0.0 { return vec3(0.0); }
+    var light = ignite(ray, hole);
+    let age = hole.wave_age;
+    if age < 0.0 || age > 1.45 { return light; }
     let angle = acos(clamp(dot(ray, hole.toward), -1.0, 1.0));
-    let ring = exp(-54.0 * abs(angle - since * 0.85)) + 0.25 * exp(-9.0 * abs(angle - since * 0.8));
-    return vec3(1.0, 0.29, 0.058) * ring * exp(-2.0 * since) * 0.5 * strength;
+    let faint = hole.wave_strength < 0.5;
+    let distance = abs(angle - age * select(1.65, 1.12, faint));
+    let ring = exp(-85.0 * distance) + 0.19 * exp(-14.0 * distance);
+    let tint = select(vec3(1.0, 0.32, 0.065), vec3(0.39, 0.64, 0.82), faint);
+    light += tint * ring * exp(-2.6 * age) * hole.wave_strength * 0.58;
+    return light;
 }
 
 struct Path {
@@ -196,7 +219,7 @@ fn follow(ray: vec3<f32>, hole: Hole) -> Path {
         if side * next_side < 0.0 {
             let crossing = mix(at, next, side / (side - next_side));
             let gas = disc(crossing, way, hole);
-            path.light += path.through * gas.rgb;
+            path.light += path.through * gas.rgb * (1.0 + 2.4 * hole.flare);
             path.through *= 1.0 - gas.a;
         }
         side = next_side;

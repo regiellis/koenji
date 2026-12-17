@@ -1,6 +1,6 @@
 // Captures norio's tokyo-platform from the places the demo starts at, with its interface hidden, for
 // the page's comparisons. Needs the reference clone and its packages, which `just bake-koenji`
-// installs, and Chrome. Run from the repo root: node pages/koenji/original.mjs
+// installs, and Chrome. Run from the repo root: node demos/koenji/pages/original.mjs
 import { createRequire } from 'node:module'
 import { mkdirSync } from 'node:fs'
 import { resolve } from 'node:path'

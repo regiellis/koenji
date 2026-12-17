@@ -1,5 +1,5 @@
 //! The wave of bent light that runs out across the picture as the hole tears open and as it
-//! collapses, drawn over the finished picture in assets/koenji/shock.wesl.
+//! collapses, drawn over the finished picture in assets/shock.wesl.
 
 use bevy::{
     core_pipeline::{
@@ -24,7 +24,7 @@ impl Plugin for ShockPlugin {
     }
 }
 
-/// Mirrors `Shock` in assets/koenji/shock.wesl.
+/// Mirrors `Shock` in assets/shock.wesl.
 #[derive(Component, ExtractComponent, ShaderType, Clone, Copy)]
 #[extract_app(bevy::render::RenderApp)]
 pub struct Shock {
@@ -32,6 +32,7 @@ pub struct Shock {
     aspect: f32,
     since: f32,
     tide: f32,
+    strength: f32,
 }
 
 impl Default for Shock {
@@ -41,13 +42,14 @@ impl Default for Shock {
             aspect: 16.0 / 9.0,
             since: -1.0,
             tide: 0.0,
+            strength: 0.0,
         }
     }
 }
 
 impl FullscreenMaterial for Shock {
     fn fragment_shader() -> ShaderRef {
-        "koenji/shock.wesl".into()
+        "shock.wesl".into()
     }
 
     // After the denoiser, which only tonemapping is sure to follow.
@@ -70,10 +72,12 @@ fn aim(hole: Res<Hole>, camera: Single<(&Camera, &GlobalTransform, &mut Shock)>)
     let aspect = camera
         .logical_viewport_size()
         .map_or(16.0 / 9.0, |size| size.x / size.y.max(1.0));
+    let (since, strength) = hole.wave();
     *shock = Shock {
         source,
         aspect,
-        since: hole.wave().unwrap_or(-1.0),
+        since,
+        strength,
         tide: hole.size.min(1.2),
     };
 }

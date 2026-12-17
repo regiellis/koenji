@@ -8,13 +8,13 @@ default:
 setup:
     ./scripts/setup-sdk.ps1
 
-# Download the scanned assets a demo lists in assets/<demo>/polyhaven.json
+# Download the scanned assets a demo lists in demos/<demo>/assets/polyhaven.json
 assets demo:
     ./scripts/fetch-assets.ps1 -Demo {{demo}}
 
 # Export the Kōenji station model from its original (needs Node and Chrome)
 bake-koenji:
-    ./scripts/bake-koenji.ps1
+    ./demos/koenji/scripts/bake-koenji.ps1
 
 # List the demos
 demos:
@@ -60,7 +60,7 @@ lint:
 # Everything that must pass before a commit
 verify: fmt-check lint test shots
 
-# Make a demo's page media from pages/<demo>/media.json; name runs to take only those
+# Make a demo's page media from demos/<demo>/pages/media.json; name runs to take only those
 page demo *runs:
     ./scripts/page.ps1 -Demo {{demo}} {{ if runs != "" { "-Only " + replace(runs, " ", ",") } else { "" } }}
 
@@ -70,7 +70,7 @@ page-encode demo:
 
 # Open a demo's page from disk, as a visitor would after downloading the folder
 page-open demo:
-    Start-Process (Resolve-Path pages/{{demo}}/index.html)
+    Start-Process (Resolve-Path demos/{{demo}}/pages/index.html)
 
 # Zip a demo for download into site/media/
 package demo:

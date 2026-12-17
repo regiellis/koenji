@@ -1,4 +1,4 @@
-"""Bakes two surfaces into assets/koenji/scans/. `just bake-koenji` runs it.
+"""Bakes two surfaces into demos/koenji/assets/scans/. `just bake-koenji` runs it.
 
 platform/  one 5.94 by 23.76 m stretch of concrete pavers, worn, stained and still damp from rain.
            Image rows run along the platform (+Z) and columns across it (+X).
@@ -13,7 +13,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
 ROOT = Path(__file__).resolve().parents[3]
-SCANS = ROOT / "assets/koenji/scans"
+SCANS = Path(__file__).resolve().parents[1] / "assets/scans"
 WORK = ROOT / "target/koenji-floor"
 TEXCONV = ROOT / "target/tools/texconv.exe"
 Image.MAX_IMAGE_PIXELS = None

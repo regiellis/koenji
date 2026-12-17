@@ -13,6 +13,7 @@ struct Shock {
     since: f32,
     /// How open the hole is, which pulls the picture in a little.
     tide: f32,
+    strength: f32,
 }
 
 @group(0) @binding(0) var picture: texture_2d<f32>;
@@ -26,13 +27,15 @@ fn fragment(in: FullscreenVertexOutput) -> @location(0) vec4<f32> {
     var split = lens * dot(lens, lens) * 0.0006;
     var flash = 0.0;
     let age = shock.since;
-    if age > -0.2 {
+    if age >= 0.0 && age < 0.82 {
         let radial = in.uv - shock.source;
         let r = length(radial * vec2(shock.aspect, 1.0));
-        let wave = (r - age * 2.76) * 11.0;
-        flash = smoothstep(-0.16, 0.012, age) * exp(-6.8 * max(age, 0.0));
-        let shell = exp(-abs(wave)) * smoothstep(-0.04, 0.06, age) * (1.0 - smoothstep(0.27, 0.82, age));
-        uv += radial * shell * 0.024 + lens * flash * 0.011;
+        let faint = shock.strength < 0.5;
+        let wave = (r - age * select(1.55, 1.03, faint)) * 19.0;
+        // Concentrate the flash around the rupture, keeping the foreground legible.
+        flash = select(shock.strength * exp(-9.0 * age) * (0.25 + 1.75 * exp(-4.0 * r)), 0.0, faint);
+        let shell = shock.strength * exp(-abs(wave)) * smoothstep(-0.04, 0.06, age) * (1.0 - smoothstep(0.27, 0.82, age));
+        uv += radial * shell * 0.055 + lens * flash * 0.011;
         split += radial * shell * 0.008 + lens * flash * 0.003;
     }
     uv -= lens * shock.tide * 0.008;
@@ -42,5 +45,5 @@ fn fragment(in: FullscreenVertexOutput) -> @location(0) vec4<f32> {
         middle.g,
         textureSampleLevel(picture, picture_sampler, uv - split, 0.0).b,
     );
-    return vec4(colour + vec3(0.19, 0.154, 0.102) * flash * 0.45, middle.a);
+    return vec4(colour + vec3(0.19, 0.154, 0.102) * flash * 0.83, middle.a);
 }

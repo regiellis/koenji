@@ -1,10 +1,10 @@
-# Downloads the photoscanned assets a demo lists in assets/<demo>/polyhaven.json into
-# assets/<demo>/scans/, which git ignores because of its size. Everything on Poly Haven is CC0.
+# Downloads the photoscanned assets listed in the demo's polyhaven.json into the adjacent
+# scans/ folder, which git ignores because of its size. Everything on Poly Haven is CC0.
 # Files already present with the right checksum are skipped, so it is safe to run again.
 param([Parameter(Mandatory)][string]$Demo)
 $ErrorActionPreference = 'Stop'
 
-$folder = Join-Path (Split-Path $PSScriptRoot) "assets/$Demo"
+$folder = & "$PSScriptRoot/demo-path.ps1" $Demo assets
 $scans = Join-Path $folder 'scans'
 $headers = @{ 'User-Agent' = 'bevy-demo-assets' }
 

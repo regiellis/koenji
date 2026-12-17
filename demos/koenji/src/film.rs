@@ -1,5 +1,5 @@
 //! The picture of a crossing between the years: a still of the year being left, kept on the GPU as
-//! `era.rs` asks, and the front that sweeps it away to the live view, in assets/koenji/film.wesl.
+//! `era.rs` asks, and the front that sweeps it away to the live view, in assets/film.wesl.
 //! Both run over the finished picture, after the denoiser and the shock.
 
 use std::sync::{
@@ -33,7 +33,7 @@ use crate::{
     shock::Shock,
 };
 
-const SHADER: &str = "koenji/film.wesl";
+const SHADER: &str = "film.wesl";
 /// The format of the picture of a camera with `Hdr`, which Solari's needs.
 const PICTURE: TextureFormat = TextureFormat::Rgba16Float;
 /// The camera's near plane, in metres, as `main.rs` sets it.
@@ -63,7 +63,7 @@ impl Plugin for FilmPlugin {
     }
 }
 
-/// Mirrors `Front` in assets/koenji/film.wesl.
+/// Mirrors `Front` in assets/film.wesl.
 #[derive(ShaderType, Clone, Copy, Default)]
 struct Front {
     age: f32,

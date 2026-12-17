@@ -13,7 +13,7 @@ pub struct UiPlugin;
 impl Plugin for UiPlugin {
     fn build(&self, app: &mut App) {
         app.add_plugins(StationUi {
-            fonts: "koenji/fonts",
+            fonts: "fonts",
             prompt: "Click to start",
             lead: Some(("T", AMBER)),
             keys: &[

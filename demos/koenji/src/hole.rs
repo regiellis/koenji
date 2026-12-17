@@ -1,4 +1,4 @@
-//! The black hole that takes the sun's place. It is followed ray by ray in assets/koenji/hole.wesl,
+//! The black hole that takes the sun's place. It is followed ray by ray in assets/hole.wesl,
 //! painted into the sky that lights the station, and stands in for the sun as its light.
 
 use bevy::{
@@ -34,26 +34,21 @@ use crate::{
     station::Timetable,
 };
 
-/// Seconds into the opening when the hole tears open, as the original times it.
-pub const REVEAL: f32 = 2.05;
-/// Seconds into the closing when it is gone.
+/// The train slows from line speed to rest. All opening beats use the start of braking as zero.
+pub const STOP: f32 = 3.6;
+const RIPPLE: f32 = STOP + 1.55;
+const IGNITE: f32 = STOP + 2.05;
+pub const REVEAL: f32 = STOP + 3.05;
+const CLOSES: f32 = REVEAL + 6.0;
+/// The collapse sound winds up for 1.31 seconds. Only its last fraction closes the horizon.
 pub const COLLAPSE: f32 = 1.31;
-/// Seconds into the opening when it closes by itself, so that it is gone at 12.25 as the
-/// original times it.
-const CLOSES: f32 = 12.25 - COLLAPSE;
-/// Seconds into the closing when the walk crosses to 2126 by itself, just before the collapse.
-const CROSSES: f32 = COLLAPSE - 0.1;
-/// How far past the walker the train's nose is when it sets the hole off, in metres.
-const PASSED: f32 = 6.0;
-/// Where `hole` starts the opening: long enough in for every part of it to have played.
-const OPENED: f32 = 7.0;
-/// When every part of the closing has played.
-const CLOSED: f32 = 3.4;
-/// Moments when Solari and the denoiser start afresh, in the opening and in the closing. Their
-/// caches would go on showing the bright sky for seconds after the sun has gone, and the dark after
-/// it is back.
-const FORGET: [f32; 3] = [0.95, 1.15, 1.35];
-const FORGET_CLOSING: [f32; 3] = [1.45, 1.75, 2.05];
+const CROSSES: f32 = COLLAPSE + 1.2;
+/// Hold the dark, quiet platform until the crossing has taken its still.
+pub const RESTORE: f32 = CROSSES + 0.2;
+const OPENED: f32 = REVEAL + 4.0;
+const CLOSED: f32 = RESTORE + 2.0;
+const FORGET: [f32; 3] = [STOP + 0.95, STOP + 1.15, STOP + 1.35];
+const FORGET_CLOSING: [f32; 3] = [RESTORE + 0.14, RESTORE + 0.44, RESTORE + 0.74];
 /// What the disc sheds on the station, in lux square on. A disc this bright would light far less;
 /// this is enough to see by.
 const DISC_LUX: f32 = 2_000.0;
@@ -69,14 +64,9 @@ pub struct HolePlugin;
 
 impl Plugin for HolePlugin {
     fn build(&self, app: &mut App) {
-        // `hole` starts with it open and held, and `opening` with the sun just starting to go and
-        // everything after it playing by itself.
+        // `opening` runs the actual train approach. Only `hole` skips straight to the open sky.
         let is_open = asked("hole");
-        let opening = if is_open {
-            Some(OPENED)
-        } else {
-            asked("opening").then_some(0.0)
-        };
+        let opening = is_open.then_some(OPENED);
         // The original comes once a walk, and not to a walk that starts in 2126.
         let has_come = opening.is_some() || asked("2126");
         app.add_plugins((
@@ -120,7 +110,7 @@ pub struct Beats;
 /// Neither on an ordinary evening.
 ///
 /// As in the original, it comes once a walk, by itself: the train sets it off as it passes the
-/// walker, and 12.25 s later it collapses as the walk crosses to 2126. H calls it or sends it away
+/// walker. After the collapse the walk crosses to 2126. H calls it or sends it away
 /// by hand, and T crosses at any time; either way it no longer closes or crosses by itself.
 #[derive(Resource)]
 pub struct Event {
@@ -160,7 +150,7 @@ impl Event {
     }
 }
 
-/// Mirrors `Hole` in assets/koenji/hole.wesl.
+/// Mirrors `Hole` in assets/hole.wesl.
 #[derive(Resource, ExtractResource, ShaderType, Clone, Copy, PartialEq)]
 #[extract_app(RenderApp)]
 pub struct Hole {
@@ -175,12 +165,20 @@ pub struct Hole {
     /// How far along the platform the walker stood when it was called. The power fails outward
     /// from there.
     pub origin: f32,
+    /// Shared by the visible sky and the reflected sky. Negative wave age means no wave.
+    wave_age: f32,
+    wave_strength: f32,
+    ignition: f32,
+    flare: f32,
 }
 
 impl Default for Hole {
     fn default() -> Self {
-        // A little above where the sun was, clear of the roofs.
-        let toward = (sky::direction_to_sun() + Vec3::new(0.0, 0.06, 0.0)).normalize();
+        // Offset the evening disc to clear the overhead line mast at the start of the walk.
+        let mut toward = (sky::direction_to_sun() + Vec3::Y * 0.06).normalize();
+        if !crate::is_ruined() {
+            toward = Quat::from_rotation_y(-0.24) * toward;
+        }
         // The disc is seen from just above its edge, rising to the right as the original's does.
         let right = toward.cross(Vec3::Y).normalize();
         let up = right.cross(toward);
@@ -194,6 +192,10 @@ impl Default for Hole {
             opened: -1.0,
             closed: -1.0,
             origin: 0.0,
+            wave_age: -1.0,
+            wave_strength: 0.0,
+            ignition: 0.0,
+            flare: 0.0,
         }
     }
 }
@@ -230,44 +232,29 @@ impl Hole {
     /// How hard the ground is shaking: the first jolt, the tear, and the collapse, each dying away.
     pub fn tremor(&self) -> f32 {
         let jolt = |since: Option<f32>| since.map_or(0.0, |u| (-4.1 * u).exp() * (22.0 * u).sin());
-        0.51 * jolt(Self::after(self.opened, 0.68))
-            + jolt(Self::after(self.opened, REVEAL))
+        0.46 * jolt(Self::after(self.opened, STOP))
+            + 0.18 * jolt(Self::after(self.opened, RIPPLE))
+            + 1.1 * jolt(Self::after(self.opened, REVEAL))
             + 1.26 * jolt(Self::after(self.closed, COLLAPSE))
     }
 
-    /// Seconds since the last wave went out across the sky, from the tear or the collapse.
-    pub fn wave(&self) -> Option<f32> {
-        Self::after(self.closed, COLLAPSE).or(Self::after(self.opened, REVEAL))
+    pub fn wave(&self) -> (f32, f32) {
+        (self.wave_age, self.wave_strength)
     }
 
-    /// A burst of light as it tears open and as it collapses.
     pub fn surge(&self) -> f32 {
-        let burst = |since: f32, rate: f32| (-rate * since.abs()).exp();
-        let opening = if self.opened >= 0.0 {
-            burst(self.opened - REVEAL - 0.21, 9.0)
-        } else {
-            0.0
-        };
-        let closing = if self.closed >= 0.0 {
-            0.84 * burst(self.closed - COLLAPSE, 7.0)
-        } else {
-            0.0
-        };
-        opening + closing
+        self.flare
     }
 
-    /// How fast the train may run, 1 being its timetable: it brakes as the hole is called and sets
-    /// off once it has gone.
+    /// A near-constant deceleration, softened as the brakes engage and release.
+    /// Symmetry puts the stopping distance at exactly half line speed times STOP.
     pub fn brakes(&self) -> f32 {
         if self.opened < 0.0 {
             return 1.0;
         }
-        let closing = if self.closed >= 0.0 {
-            smoothstep(COLLAPSE, COLLAPSE + 0.66, self.closed)
-        } else {
-            0.0
-        };
-        (1.0 - smoothstep(0.05, 1.12, self.opened) + closing).min(1.0)
+        let t = (self.opened / STOP).min(1.0);
+        let speed = 1.0 - (0.65 * t + 0.35 * smoothstep(0.0, 1.0, t));
+        speed.max(smoothstep(RESTORE, CLOSED, self.closed))
     }
 
     /// Seconds the failing power takes to reach a place `along` the platform.
@@ -283,11 +270,11 @@ impl Hole {
         }
         let delay = self.delay(along);
         let back = if self.closed >= 0.0 {
-            smoothstep(COLLAPSE + 0.28, COLLAPSE + 0.38, self.closed - delay * 0.78)
+            smoothstep(RESTORE + 0.28, RESTORE + 0.38, self.closed - delay * 0.78)
         } else {
             0.0
         };
-        smoothstep(0.52, 0.596, self.opened - delay) * (1.0 - back)
+        smoothstep(0.52, 0.596, self.opened - STOP - delay) * (1.0 - back)
     }
 }
 
@@ -342,13 +329,16 @@ fn toggle(
     }
 }
 
-/// Sets the hole off as the train's nose passes the walker, once the walk has begun.
+/// Start braking early enough for the nose to come to rest six metres past the walker.
 fn arrive(
     timetable: Res<Timetable>,
     walker: Single<&Transform, With<Camera3d>>,
     mut event: ResMut<Event>,
 ) {
-    if event.has_come || !timetable.has_run() || timetable.nose() < walker.translation.z + PASSED {
+    if event.has_come
+        || !timetable.has_run()
+        || timetable.arrives_in(walker.translation.z + 6.0) > STOP * 0.5
+    {
         return;
     }
     event.has_come = true;
@@ -374,16 +364,35 @@ fn smoothstep(low: f32, high: f32, value: f32) -> f32 {
 
 /// How dark it is and how large the hole, so many seconds into the opening and the closing.
 fn stage(opened: f32, closed: Option<f32>) -> (f32, f32) {
-    let night = smoothstep(0.47, 1.3, opened);
-    // It tears open past its size and rings as it settles.
-    let since = (opened - REVEAL - 0.89).max(0.0);
-    let ringing = 1.0 + 0.12 * (since * 4.6).sin() * (-since * 1.57).exp();
-    let size = smoothstep(REVEAL, REVEAL + 0.9, opened) * ringing;
+    let night = smoothstep(0.47, 1.3, opened - STOP);
     let closed = closed.unwrap_or(-1.0);
+    // A fast tear followed by a short, monotone deceleration. No overshoot.
+    let size = 1.0 - (1.0 - ((opened - REVEAL) / 0.52).clamp(0.0, 1.0)).powi(3);
+    let pinch = (1.0 + (closed - COLLAPSE) / 0.24).clamp(0.0, 1.0);
     (
-        night * (1.0 - smoothstep(COLLAPSE - 0.08, COLLAPSE + 0.74, closed)),
-        size * (1.0 - smoothstep(0.0, COLLAPSE, closed)),
+        night * (1.0 - smoothstep(RESTORE, RESTORE + 0.82, closed)),
+        size * (1.0 - pinch.powi(3)),
     )
+}
+
+/// Keep sky, glass, camera and lighting on one clock, including the low-energy precursor.
+fn effects(opened: f32, closed: f32) -> (f32, f32, f32, f32) {
+    let ignition =
+        smoothstep(IGNITE, REVEAL, opened) * (1.0 - smoothstep(REVEAL, REVEAL + 0.15, opened));
+    if closed >= COLLAPSE {
+        let age = closed - COLLAPSE;
+        return (age, 1.12, 0.0, (-9.0 * age).exp());
+    }
+    if opened >= REVEAL {
+        let age = opened - REVEAL;
+        let flare =
+            (-6.5 * (age - 0.08).abs()).exp() + smoothstep(COLLAPSE - 0.42, COLLAPSE, closed);
+        (age, 1.0, ignition, flare)
+    } else if opened >= RIPPLE {
+        (opened - RIPPLE, 0.18, ignition, 0.0)
+    } else {
+        (-1.0, 0.0, 0.0, 0.0)
+    }
 }
 
 /// Moves a clock on by a step, held at its end, and says whether it passed one of the moments.
@@ -404,7 +413,10 @@ pub fn advance(
     mut hole: ResMut<Hole>,
     mut travel: MessageWriter<Travel>,
     walker: Single<&Transform, With<Camera3d>>,
-    camera: Single<(&mut Dlss<DlssRayReconstructionFeature>, &mut SolariLighting)>,
+    camera: Single<(
+        Option<&mut Dlss<DlssRayReconstructionFeature>>,
+        &mut SolariLighting,
+    )>,
 ) {
     let step = time.delta_secs();
     let Event {
@@ -417,9 +429,6 @@ pub fn advance(
     let mut forget = false;
     if let Some(opened) = opening {
         forget |= tick(opened, step, f32::MAX, &FORGET);
-        if !*is_manual && closing.is_none() && *opened >= CLOSES {
-            *closing = Some(*opened - CLOSES);
-        }
     }
     if let Some(closed) = closing {
         let before = *closed;
@@ -432,14 +441,24 @@ pub fn advance(
             *closing = None;
         }
     }
+    // Carry only the excess past CLOSES into this frame's closing clock.
+    if !*is_manual
+        && closing.is_none()
+        && let Some(opened) = opening
+        && *opened >= CLOSES
+    {
+        *closing = Some(*opened - CLOSES);
+    }
     // Once the walk has crossed away from it, it is over.
     if opening.is_some() && live.0 != *over && !year.is_crossing() {
         *opening = None;
         *closing = None;
     }
     if forget {
-        let (mut denoiser, mut solari) = camera.into_inner();
-        denoiser.reset = true;
+        let (denoiser, mut solari) = camera.into_inner();
+        if let Some(mut denoiser) = denoiser {
+            denoiser.reset = true;
+        }
         solari.reset = true;
     }
     let origin = if hole.opened < 0.0 {
@@ -452,7 +471,16 @@ pub fn advance(
     let (night, size) = opening
         .filter(|_| is_seen)
         .map_or((0.0, 0.0), |opened| stage(opened, *closing));
+    let (wave_age, wave_strength, ignition, flare) = if night > 0.0 {
+        effects(opening.unwrap_or(-1.0), closing.unwrap_or(-1.0))
+    } else {
+        (-1.0, 0.0, 0.0, 0.0)
+    };
     let now = Hole {
+        wave_age,
+        wave_strength,
+        ignition,
+        flare,
         night,
         size,
         seconds: if night > 0.0 {
@@ -481,11 +509,11 @@ fn relight(
     let disc =
         DISC_COLOUR / LinearRgba::from_vec3(DISC_COLOUR).luminance() * DISC_LUX / sky::luminance();
     // They are never out together: the hole opens once the sun is gone.
-    let is_hole = hole.size > 0.0;
+    let is_hole = hole.size > 0.0 || hole.ignition > 0.0 || hole.flare > 0.001;
     let now = if is_hole {
         Daylight {
             toward: hole.toward,
-            strength: disc * hole.size * hole.size * (1.0 + 2.5 * hole.surge()),
+            strength: disc * (hole.size * hole.size + 0.14 * hole.ignition + 2.5 * hole.surge()),
         }
     } else {
         Daylight {
@@ -530,7 +558,7 @@ struct Firmament {
     evening: Handle<Image>,
 }
 
-const FIRMAMENT: &str = "koenji/firmament.wesl";
+const FIRMAMENT: &str = "firmament.wesl";
 
 impl Material for Firmament {
     fn vertex_shader() -> ShaderRef {
@@ -647,7 +675,7 @@ fn queue_painter(mut commands: Commands, cache: Res<PipelineCache>, assets: Res<
     let kernels = Kernels::queue(
         &cache,
         &assets,
-        "koenji/heavens.wesl",
+        "heavens.wesl",
         &layout,
         &["paint", "shrink"],
     );
@@ -729,14 +757,50 @@ mod tests {
         assert_eq!(stage(REVEAL, None), (1.0, 0.0));
         let (night, size) = stage(OPENED, None);
         assert_eq!(night, 1.0);
-        assert!((size - 1.0).abs() < 0.01, "settled, not still ringing");
+        assert!((size - 1.0).abs() < 0.01, "fully open");
         assert_eq!(stage(OPENED, Some(CLOSED)), (0.0, 0.0));
+    }
+
+    #[test]
+    fn approach_and_horizon_never_reverse() {
+        let mut hole = Hole::default();
+        let mut speed = 1.0;
+        let mut distance = 0.0;
+        let mut radius = 0.0;
+        for i in 0..=1400 {
+            hole.opened = i as f32 / 100.0;
+            let next = hole.brakes();
+            assert!((0.0..=speed).contains(&next));
+            if i > 0 {
+                distance += 0.005 * (speed + next);
+            }
+            speed = next;
+            let size = stage(hole.opened, None).1;
+            assert!((radius..=1.0).contains(&size));
+            radius = size;
+        }
+        assert!((distance - STOP * 0.5).abs() < 0.001);
+        assert_eq!(speed, 0.0);
+        assert_eq!(radius, 1.0);
+        assert_eq!(stage(CLOSES, Some(COLLAPSE - 0.25)).1, 1.0);
+        assert_eq!(stage(CLOSES, Some(COLLAPSE)).1, 0.0);
+        assert_eq!(stage(CLOSES, Some(CROSSES)), (1.0, 0.0));
+    }
+
+    #[test]
+    fn blackout_then_ripple_then_ignition_then_tear() {
+        assert_eq!(stage(STOP, None), (0.0, 0.0));
+        assert_eq!(stage(RIPPLE, None), (1.0, 0.0));
+        assert_eq!(effects(RIPPLE, -1.0), (0.0, 0.18, 0.0, 0.0));
+        assert!(effects(REVEAL - 0.4, -1.0).2 > 0.0);
+        assert_eq!(effects(REVEAL, -1.0).0, 0.0);
+        assert_eq!(effects(CLOSES, COLLAPSE).0, 0.0);
     }
 
     #[test]
     fn the_power_fails_outward_from_the_walker() {
         let hole = Hole {
-            opened: 0.56,
+            opened: STOP + 0.56,
             origin: 10.0,
             ..default()
         };

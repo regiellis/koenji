@@ -1,6 +1,6 @@
 //! A century of weather on everything in 2126 that does not grow: moss carpeting the paving, with
 //! leaf litter and cracks, and moss creeping over whatever stands low or faces the sky. It follows
-//! the original's `patina.ts`, and assets/koenji/moss.wesl grows it, over the grime of `grime.rs`.
+//! the original's `patina.ts`, and assets/moss.wesl grows it, over the grime of `grime.rs`.
 //!
 //! Solari traces only `StandardMaterial`, so each aged surface is drawn by an entity with the moss
 //! and traced by a twin that has the surface as it was and is never drawn.
@@ -28,7 +28,7 @@ use crate::{
     water::WaterMaps,
 };
 
-const SHADER: &str = "koenji/moss.wesl";
+const SHADER: &str = "moss.wesl";
 const DECAY_TEXELS: usize = 1024;
 
 type Aged = ExtendedMaterial<StandardMaterial, Moss>;
@@ -48,7 +48,7 @@ impl Plugin for MossPlugin {
     }
 }
 
-/// Mirrors `Growth` in assets/koenji/moss.wesl.
+/// Mirrors `Growth` in assets/moss.wesl.
 #[derive(ShaderType, Clone, Copy)]
 struct Growth {
     /// 1 for the paving of the platform, which the moss carpets; 0 for everything else.

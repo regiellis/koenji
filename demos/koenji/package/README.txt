@@ -1,8 +1,13 @@
 Koenji
-A personal experiment in Bevy, rendered in real time.
+A personal rendering experiment by Regi Ellis
+https://regiellis.com/  |  https://playlogic.io/
 
-Start "2026" or "2126", then click to walk the platform. Once a walk, the first
-train to pass you brings a black hole, and it carries you into 2126.
+I adapted norio's station to learn how light and shadow behave in Bevy. I plan
+to try more rendering experiments before I build a project of my own with it.
+
+Start "2026" or "2126", then click to walk the platform. In 2026, watch the
+paper rise as the first train brakes. Look up after the lights fail. When the
+black hole collapses, the platform changes to 2126.
 
   Walk                    W A S D
   Look                    move the mouse

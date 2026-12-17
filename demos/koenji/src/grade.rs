@@ -1,5 +1,5 @@
 //! Each year's grade: how much colour is left after the tone curve, which `ColorGrading` does, and a
-//! film's grade over the finished picture, which assets/koenji/grade.wesl does: blacks lifted toward
+//! film's grade over the finished picture, which assets/grade.wesl does: blacks lifted toward
 //! a cool tint, highlights warmed, a soft S of contrast, and colour kept out of the deepest shadows
 //! and the brightest lights. Bevy's `ColorGrading` sections take no colour, so the tints are ours.
 
@@ -31,7 +31,7 @@ impl Plugin for GradePlugin {
     }
 }
 
-/// Mirrors `Grade` in assets/koenji/grade.wesl.
+/// Mirrors `Grade` in assets/grade.wesl.
 #[derive(Component, ExtractComponent, ShaderType, Clone, Copy, Default)]
 #[extract_app(bevy::render::RenderApp)]
 pub struct Grade {
@@ -109,7 +109,7 @@ pub fn mist(age: usize) -> Bloom {
 
 impl FullscreenMaterial for Grade {
     fn fragment_shader() -> ShaderRef {
-        "koenji/grade.wesl".into()
+        "grade.wesl".into()
     }
 
     // After the denoiser, which only tonemapping is sure to follow, and before the still a crossing

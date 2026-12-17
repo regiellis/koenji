@@ -7,6 +7,10 @@ on:
         description: 'Publish the showcase publicly on GitHub Pages'
         type: boolean
         default: false
+      link_windows:
+        description: 'Link to the latest Windows release after it is available to visitors'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -24,8 +28,14 @@ jobs:
           persist-credentials: false
       - name: Export the showcase without the demo or its build tools
         shell: pwsh
+        env:
+          LINK_WINDOWS: ${{ inputs.link_windows }}
         run: |
-          ./scripts/export-koenji.ps1
+          $options = @{}
+          if ($env:LINK_WINDOWS -eq 'true') {
+            $options.WindowsUrl = "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/releases/latest/download/koenji-windows.zip"
+          }
+          ./demos/koenji/scripts/export-koenji.ps1 @options
           Expand-Archive -LiteralPath target/koenji-pages.zip -DestinationPath target/public
       - name: Save the private preview
         if: ${{ !inputs.publish }}

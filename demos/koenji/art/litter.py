@@ -1,7 +1,7 @@
 """Draws what the hole's wind takes off the platform and out of the trees, besides the tickets: a
 page of the evening paper left on a seat (front in the top half of the picture, back in the bottom
 half), a shop receipt (likewise), and four zelkova leaves in a two-by-two sheet with their outlines
-in alpha. Writes newsprint.png, receipt.png and leaf.png into assets/koenji/."""
+in alpha. Writes newsprint.png, receipt.png and leaf.png into demos/koenji/assets/."""
 
 import math
 import random
@@ -148,7 +148,7 @@ def leaf(colour: tuple[int, int, int], rand: random.Random) -> Image.Image:
 
 
 def main() -> None:
-    out = Path(sys.argv[1] if len(sys.argv) > 1 else "assets/koenji")
+    out = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parents[1] / "assets"
     rand = random.Random(275)
     sheet = Image.new("RGB", (600, 1600))
     sheet.paste(page(True, rand), (0, 0))

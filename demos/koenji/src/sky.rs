@@ -116,7 +116,7 @@ impl Plugin for SkyPlugin {
 fn rise(mut commands: Commands, assets: Res<AssetServer>) {
     let load = |era| {
         let photograph = day_in(era).photograph;
-        assets.load(format!("koenji/scans/{photograph}/{photograph}.hdr"))
+        assets.load(format!("scans/{photograph}/{photograph}.hdr"))
     };
     commands.insert_resource(Photographs([load(Era::Now), load(Era::Ruins)]));
     let Day {

@@ -18,21 +18,13 @@ use demo_kit::{
 
 use crate::{
     era::{Era, Travel},
-    hole::Hole,
+    hole::{Beats, Hole},
 };
 
-const MODELS: &[&str] = &[
-    "koenji/scans/station.glb",
-    "koenji/scans/train.glb",
-    "koenji/scans/trees.glb",
-];
+const MODELS: &[&str] = &["scans/station.glb", "scans/train.glb", "scans/trees.glb"];
 /// The station in 2126: its bare structure, what is fitted to it with the wreck of a train, and what
 /// has grown over it with the original's own trees.
-const RUINS: &[&str] = &[
-    "koenji/scans/ruins.glb",
-    "koenji/scans/fittings.glb",
-    "koenji/scans/wild.glb",
-];
+const RUINS: &[&str] = &["scans/ruins.glb", "scans/fittings.glb", "scans/wild.glb"];
 /// Luminance in cd/m² of one unit of glow in the original. Its brightest tubes are 6.7.
 const GLOW: f32 = 1_500.0;
 /// Metres per second, as the original's timetable.
@@ -87,11 +79,24 @@ impl Plugin for StationPlugin {
         // A station that opens with the hole has a train stopped in it.
         let is_open = asked("hole");
         app.insert_resource(Timetable {
-            rail: if is_open { 5.0 } else { 0.0 },
+            rail: if is_open {
+                5.0
+            } else if asked("opening") {
+                3.4
+            } else {
+                0.0
+            },
             is_running: is_open || asked("opening"),
         })
         .add_systems(Startup, load_station)
-        .add_systems(Update, (dress.in_set(Dressing), wear_down, animate_station))
+        .add_systems(
+            Update,
+            (
+                dress.in_set(Dressing),
+                wear_down,
+                animate_station.after(Beats),
+            ),
+        )
         // After `TracedMeshesPlugin` has had its turn.
         .add_systems(PostUpdate, let_light_through.in_set(LetLightThrough));
     }
@@ -141,7 +146,7 @@ pub fn load(assets: &AssetServer, scan: &str, map: &str, is_srgb: bool) -> Handl
     assets
         .load_builder()
         .with_settings(tiled(is_srgb))
-        .load(format!("koenji/scans/{scan}/{map}.jpg"))
+        .load(format!("scans/{scan}/{map}.jpg"))
 }
 
 /// What art/bake_surfaces.py makes, compressed and with its mipmaps.
@@ -152,7 +157,7 @@ fn load_baked(assets: &AssetServer, name: &str, is_srgb: bool) -> Handle<Image> 
             settings.is_srgb = is_srgb;
             settings.sampler = ImageSampler::Descriptor(repeating());
         })
-        .load(format!("koenji/scans/{name}.dds"))
+        .load(format!("scans/{name}.dds"))
 }
 
 /// Scans say a surface is bare concrete or metal. Paint comes in both, so keep only how rough each

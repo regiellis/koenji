@@ -1,4 +1,4 @@
-//! The original's lens, drawn last over the finished picture in assets/koenji/lens.wesl, after the
+//! The original's lens, drawn last over the finished picture in assets/lens.wesl, after the
 //! shock and the crossing, which place themselves on the unbent picture.
 
 use bevy::{
@@ -21,7 +21,7 @@ impl Plugin for LensPlugin {
     }
 }
 
-/// Mirrors `Lens` in assets/koenji/lens.wesl. The original's numbers (`optics.ts`), over the frame
+/// Mirrors `Lens` in assets/lens.wesl. The original's numbers (`optics.ts`), over the frame
 /// from -1 to 1 on each side: it crops in to 0.935 and bows out by 0.032 of the squared distance, so
 /// a corner lands at the frame's edge. Its 61° is the angle before that crop, as ours is.
 #[derive(Component, ExtractComponent, ShaderType, Clone, Copy)]
@@ -42,7 +42,7 @@ impl Default for Lens {
 
 impl FullscreenMaterial for Lens {
     fn fragment_shader() -> ShaderRef {
-        "koenji/lens.wesl".into()
+        "lens.wesl".into()
     }
 
     fn schedule_configs(system: ScheduleConfigs<BoxedSystem>) -> ScheduleConfigs<BoxedSystem> {

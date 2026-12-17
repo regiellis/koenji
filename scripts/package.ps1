@@ -25,10 +25,17 @@ try {
 Copy-Item "$env:CARGO_TARGET_DIR/release/$Demo.exe" $folder
 # The runtime sits beside the exe, where NGX looks first.
 Copy-Item "$root/.sdk/dlss/lib/Windows_x86_64/rel/nvngx_dlss.dll", "$root/.sdk/dlss/lib/Windows_x86_64/rel/nvngx_dlssd.dll" $folder
-New-Item -ItemType Directory "$folder/assets", "$folder/licences" | Out-Null
-Copy-Item -Recurse "$root/assets/$Demo" "$folder/assets/$Demo"
+New-Item -ItemType Directory "$folder/licences" | Out-Null
+$assets = & "$PSScriptRoot/demo-path.ps1" $Demo assets
+# Crate-local assets go directly beside the executable. Shared assets keep their demo prefix.
+$assetDestination = "$folder/assets"
+if ((Split-Path $assets -Leaf) -eq $Demo) {
+    New-Item -ItemType Directory $assetDestination | Out-Null
+    $assetDestination = "$assetDestination/$Demo"
+}
+Copy-Item -Recurse -LiteralPath $assets -Destination $assetDestination
 Copy-Item "$root/.sdk/dlss/LICENSE.txt" "$folder/licences/NVIDIA-DLSS.txt"
-Copy-Item "$root/assets/$Demo/SOURCE.md" "$folder/licences/assets.md"
+Copy-Item "$assets/SOURCE.md" "$folder/licences/assets.md"
 
 # A demo's own launchers and readme.
 Copy-Item "$root/demos/$Demo/package/*" $folder

@@ -64,7 +64,12 @@ nav svg { width: 1rem; }
 .intro { padding: clamp(1.3rem, 2vw, 2.5rem) 0 clamp(1.6rem, 2.1vw, 2.5rem); width: min(46%, 33rem); }
 h1 { font-size: clamp(4.25rem, 7.2vw, 7.4rem); font-weight: 800; line-height: .99; margin: 0 0 .23em -.035em; }
 .intro p { text-wrap: pretty; color: var(--ink); line-height: 1.43; font-size: clamp(1.125rem, 1.43vw, 1.4rem); }
-.intro .credit { margin-top: .85rem; font-size: .94rem; color: var(--quiet); }
+.intro .credit, .intro .origin { margin-top: .85rem; font-size: .97rem; color: var(--quiet); }
+.intro .origin { margin-top: .2rem; }
+.intro a, .elsewhere a { font-weight: 600; }
+.note { margin-top: clamp(2rem, 4vw, 3.75rem); }
+.note h2 { font-size: clamp(1.55rem, 2.55vw, 2.25rem); }
+.elsewhere { margin-top: 1.6rem; color: var(--ink); }
 #motion { position: absolute; right: 0; bottom: 1rem; border-radius: 50%; width: 38px; min-height: 38px; }
 
 /* Both the inline comparison and the viewer use the same slider. */
@@ -244,7 +249,8 @@ dialog[open] { display: flex; flex-direction: column; gap: .7rem; }
   .intro { width: 100%; padding: 1.3rem 0 9.25rem; }
   h1 { font-size: 3.75rem; }
   .intro p { font-size: 1.06rem; }
-  .intro .credit { margin-top: .5rem; font-size: .9rem; }
+  .intro .credit, .intro .origin { font-size: .94rem; }
+  .intro .credit { margin-top: .6rem; }
   .sky { inset: auto 0 0; height: 185px; }
   .sky::after { background: linear-gradient(#101316 2%, #101316e6 14%, transparent 50%, transparent 88%, #101316); }
   #motion { bottom: .4rem; }

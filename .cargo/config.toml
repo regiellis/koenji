@@ -1,5 +1,5 @@
 [env]
-# One assets/ folder at the repo root. Bevy would otherwise look in each demo's own crate folder.
+# Resolve workspace asset paths from the repo root, including demos/koenji/assets.
 BEVY_ASSET_ROOT = { value = ".", relative = true }
 
 # Repo-local SDKs from `just setup`. They apply only to cargo runs in this workspace, and `force`

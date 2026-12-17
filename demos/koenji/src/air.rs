@@ -1,6 +1,6 @@
 //! Evening haze, with shafts of sun between the beams, and in 2126 the summer air under the trees,
 //! lit in shafts where the sun comes through the ruined roof and the crowns. Marched in
-//! assets/koenji/air.wesl.
+//! assets/air.wesl.
 //!
 //! Two scales make the same air visible. This pass integrates light through a continuous
 //! volume up to the nearest surface. `debris.rs` draws the specks that are large enough to
@@ -24,7 +24,7 @@ use crate::{
     sky::{self, Sky},
 };
 
-const SHADER: &str = "koenji/air.wesl";
+const SHADER: &str = "air.wesl";
 
 pub struct AirPlugin;
 
@@ -46,7 +46,7 @@ impl Plugin for AirPlugin {
     }
 }
 
-/// Mirrors `Air` in assets/koenji/air.wesl.
+/// Mirrors `Air` in assets/air.wesl.
 #[derive(ShaderType, Clone, Copy)]
 struct Air {
     to_sun: Vec3,
