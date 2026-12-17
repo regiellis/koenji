@@ -47,7 +47,7 @@ h3 { font-size: clamp(1.55rem, 2.55vw, 2.25rem); }
 .sky { position: absolute; inset: 0 0 0 29%; overflow: hidden; z-index: -1; background:
   radial-gradient(circle at 61% 48%, #fff8ce 0 3.5%, #ffda8b 3.65%, #ffaf5e33 4%, transparent 24%),
   linear-gradient(#171d28 0%, #554555 28%, #c37762 49%, #ffb362 67%, #52383a 85%, #101316); }
-.sky::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #101316, #101316ee 9%, #10131680 25%, transparent 46%), linear-gradient(#0b1017b3, transparent 35%, transparent 86%, #101316); }
+.sky::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #101316, #101316ee 9%, #10131680 25%, transparent 46%), linear-gradient(#0b1017db, #0b101798 12%, transparent 32%, transparent 86%, #101316); }
 #railway { width: 100%; height: 100%; display: block; }
 .mast .wrap { position: relative; }
 .nav, .station, nav { display: flex; align-items: center; }
@@ -246,13 +246,13 @@ dialog[open] { display: flex; flex-direction: column; gap: .7rem; }
   .scale { font-size: .85rem; }
   nav a { font-size: .9rem; gap: .25rem; }
   nav a:first-child, nav .run-tail { display: none; }
-  .intro { width: 100%; padding: 1.3rem 0 9.25rem; }
+  .intro { width: 100%; padding: 1.3rem 0 10.75rem; }
   h1 { font-size: 3.75rem; }
   .intro p { font-size: 1.06rem; }
   .intro .credit, .intro .origin { font-size: .94rem; }
   .intro .credit { margin-top: .6rem; }
   .sky { inset: auto 0 0; height: 185px; }
-  .sky::after { background: linear-gradient(#101316 2%, #101316e6 14%, transparent 50%, transparent 88%, #101316); }
+  .sky::after { background: linear-gradient(#101316 3%, #101316e6 9%, transparent 31%, transparent 88%, #101316); }
   #motion { bottom: .4rem; }
   #stage { height: auto; aspect-ratio: 1.48; }
   #enlarge { min-height: 39px; width: 39px; padding: 0; }
