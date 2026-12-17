@@ -29,7 +29,7 @@ jobs:
           Expand-Archive -LiteralPath target/koenji-pages.zip -DestinationPath target/public
       - name: Save the private preview
         if: ${{ !inputs.publish }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: koenji-preview
           path: target/public
@@ -37,7 +37,7 @@ jobs:
           retention-days: 7
       - name: Package the approved site for Pages
         if: inputs.publish && github.ref == 'refs/heads/main'
-        uses: actions/upload-pages-artifact@v4
+        uses: actions/upload-pages-artifact@v5
         with:
           path: target/public
 
@@ -53,4 +53,4 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
