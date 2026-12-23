@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="dark">
   <title>Kōenji Station · A Bevy rendering experiment by Regi Ellis</title>
   <meta name="author" content="Regi Ellis">
-  <meta name="description" content="A personal experiment by Regi Ellis. Explore Tokyo’s Kōenji Station in 2026 and 2126 and see how I used Bevy to trace light through the station, from the canopy to the flooded tracks.">
+  <meta name="description" content="A personal experiment by Regi Ellis. Walk around Tokyo’s Kōenji Station in 2026 and 2126, with ray-traced light in Bevy from the canopy to the flooded tracks.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2032%2032%22%3E%3Crect%20x=%221.5%22%20y=%221.5%22%20width=%2229%22%20height=%2229%22%20rx=%225%22%20fill=%22%23101316%22%20stroke=%22%23ff903f%22%20stroke-width=%223%22/%3E%3Cg%20fill=%22%23fff9ed%22%20font-family=%22Arial,sans-serif%22%20text-anchor=%22middle%22%20font-weight=%22bold%22%3E%3Ctext%20x=%2216%22%20y=%2213%22%20font-size=%2211%22%3EJC%3C/text%3E%3Ctext%20x=%2216%22%20y=%2227%22%20font-size=%2216%22%3E07%3C/text%3E%3C/g%3E%3C/svg%3E">
   <link rel="stylesheet" href="page.css">
   <script defer src="page.js"></script>
@@ -45,7 +45,7 @@
     </div>
     <div class="intro">
       <h1>Kōenji</h1>
-      <p>Walk the platform at Tokyo’s Kōenji Station in 2026. Come back a century later and you’ll find trees growing through the roof and the tracks underwater.</p>
+      <p>Tokyo’s Kōenji Station in 2026 and again in 2126, lit with ray tracing in Bevy. You can compare it with the Three.js original from the same spots, then go through the shader code for the wind, the dust and the water.</p>
       <p class="credit">A personal Bevy experiment by <a href="https://regiellis.com/">Regi Ellis</a> · <a href="https://playlogic.io/">Playlogic</a></p>
       <p class="origin">Adapted from <a href="https://norio.github.io/tokyo-platform/">norio’s Three.js station</a></p>
     </div>
@@ -88,17 +88,17 @@
     <section class="note" aria-labelledby="why">
       <h2 id="why">Why Kōenji?</h2>
       <div class="columns">
-        <p>I’m playing with Bevy to learn more about rendering. <a href="https://norio.github.io/tokyo-platform/">norio’s station</a> lets you stand in the same spot a century apart. I wanted to see how the light on those tiles would change once trees grew through the roof.</p>
-        <p>I put the views side by side to show what I tried. I’m not trying to rank Three.js and Bevy. I want to keep experimenting with light, materials and motion, then build something of my own in Bevy.</p>
+        <p>I’m using Bevy to learn more about rendering, and <a href="https://norio.github.io/tokyo-platform/">norio’s station</a> lets you stand in the same spot a century apart. I wanted to see how the light on those tiles would change once trees grew through the roof.</p>
+        <p>The views are side by side to show what I tried, not to rank Three.js and Bevy. I want to keep experimenting with light, materials and motion, and then build something of my own in Bevy.</p>
       </div>
     </section>
 
     <section id="film" class="chapter feature">
       <div>
         <p class="label">Short film &nbsp; / &nbsp; 20 seconds</p>
-        <h2>When the train stops</h2>
-        <p>Start the demo in 2026 and click to begin the walk. As the train brakes, paper lifts off the platform. When the lights go out, watch for a faint ripple in the sky. A spark runs across it and the black hole tears open.</p>
-        <p>Keep an eye on the red stripe along the platform doors. When the black hole closes, that stripe is one of the few things you can still recognise in 2126.</p>
+        <h2>The black hole</h2>
+        <p>The film covers the whole sequence, from the train coming in to the change of year. Paper starts lifting off the platform while the train is still slowing down, then the power goes, and a faint ripple and a spark cross the sky before the black hole opens.</p>
+        <p>The red stripe along the platform doors is one of the few things you can still recognize a hundred years later.</p>
         <p class="caption">Recorded in Bevy without sound.</p>
       </div>
       <video src="media/event.mp4" poster="media/event.webp" muted loop playsinline controls preload="metadata" aria-label="The lights go out, a black hole appears and the station changes from 2026 to 2126."></video>
@@ -108,8 +108,8 @@
       <p class="label">Making of &nbsp; / &nbsp; The station</p>
       <h2>From Three.js to Bevy</h2>
       <div class="columns">
-        <p>In <a href="https://github.com/norio/tokyo-platform">tokyo-platform</a>, norio’s code builds the station in your browser. It also decides which parts of the roof give way and where the vines grow a hundred years later.</p>
-        <p>I ran that code ahead of time and saved both years as 3D models, then added rooftop equipment, aerials and passing cars. In the evening, thinner haze lets you pick out the buildings beyond the overhead wires.</p>
+        <p>In <a href="https://github.com/norio/tokyo-platform">tokyo-platform</a>, norio’s code builds the station in your browser, and it also works out which parts of the roof give way and where the vines grow a hundred years later.</p>
+        <p>I ran that code ahead of time and saved both years as 3D models, then added rooftop equipment, antennas and passing cars. I also thinned out the evening haze so you can see the buildings beyond the overhead wires.</p>
       </div>
       <figure>
         <a class="photo" href="media/back-2126-2400.webp" data-match="back-2026"><img src="media/back-2126-1200.webp" srcset="media/back-2126-1200.webp 1200w, media/back-2126-2400.webp 2400w" sizes="(max-width: 1300px) 94vw, 1232px" width="2400" height="1350" loading="lazy" alt="Trees grow beside the broken roof and pools of water cover the far end of the platform."></a>
@@ -119,8 +119,8 @@
       <div class="topic">
         <h3>Evening light under the canopy</h3>
         <div class="columns">
-          <p>Look at the floor around the seats. In the browser version, much of the light in the shade was calculated in advance. In Bevy, the tiles pick up the glow from the seats as sunlight bounces off them.</p>
-          <p>Bevy’s Solari renderer traces light from the sun, sky and lamps every frame. With only a few rays per pixel, the picture looks grainy. I use NVIDIA DLSS Ray Reconstruction to clean it up.</p>
+          <p>In the browser version, much of the light in the shade was calculated in advance. In Bevy it’s traced live, so the floor around the seats picks up their orange as sunlight bounces off them.</p>
+          <p>Bevy’s Solari renderer traces light from the sun, sky and lamps every frame. With only a few rays per pixel the picture comes out grainy, so I use NVIDIA DLSS Ray Reconstruction to clean it up.</p>
         </div>
         <div class="gallery pair" data-title="Evening light">
           <figure><a class="photo" href="media/light-original.webp"><img src="media/light-original.webp" width="1200" height="676" loading="lazy" alt="A row of orange seats in sunlight with an evenly shaded floor beneath them."></a><figcaption>Three.js original</figcaption></figure>
@@ -129,24 +129,24 @@
       </div>
 
       <div class="topic">
-        <h3>Where the dirt collects</h3>
+        <h3>Dirt and rain streaks</h3>
         <div class="columns">
-          <p>Rain runs down exposed walls, dust settles under the roof and brake dust stains the trackside barriers. To work out where each mark belongs, I map the station in 25 cm squares as the models load.</p>
-          <p>That map tells me which surfaces are sheltered, which ones touch the ground and how close they are to the tracks. I use it in both years. In 2126, you can still see the stains through gaps in the moss.</p>
+          <p>Rain runs down exposed walls, dust settles under the roof and brake dust stains the trackside barriers. To work out where each of those belongs, the demo maps the station in 25 cm squares as the models load.</p>
+          <p>The map says which surfaces are sheltered, which ones touch the ground and how close they are to the tracks. Both years use it, so in 2126 you can still see the stains through gaps in the moss.</p>
         </div>
         <div class="gallery details" data-title="Weathering">
           <figure><a class="photo" href="media/grime-doors.webp"><img src="media/grime-doors.webp" width="768" height="580" loading="lazy" alt="A platform barrier with faded paint and a dark strip along the bottom."></a><figcaption>Scuffs along the platform doors</figcaption></figure>
           <figure><a class="photo" href="media/grime-machines.webp"><img src="media/grime-machines.webp" width="624" height="468" loading="lazy" alt="Dust and dirt around the base of a vending machine beside a recycling bin."></a><figcaption>Dirt around the vending machines</figcaption></figure>
           <figure><a class="photo" href="media/grime-town.webp"><img src="media/grime-town.webp" width="960" height="720" loading="lazy" alt="The buildings across the tracks have dark streaks running down from the roof."></a><figcaption>Rain streaks below the roofline</figcaption></figure>
         </div>
-        <p class="annotation">Look at the rails at hand height. I added a polished strip where hands grip the rail, with fine scratches running along it. Fingerprints scatter light on the glass near the vending machine buttons.</p>
+        <p class="annotation">The rails have a polished strip at hand height where people would grip them, with fine scratches running along it, and there are fingerprints on the glass near the vending machine buttons.</p>
       </div>
 
       <div class="topic">
-        <h3>A century of wear</h3>
+        <h3>Grass, moss and rust</h3>
         <div class="columns">
-          <p>Find the row of orange seats in both pictures. Around their feet in 2126, short grasses spill beyond the taller clumps. I darken the edges of the puddles and soften cracks where moss fills them in.</p>
-          <p>Look above the train windows. Rust used to change colour abruptly at the edge of each triangle. I saved the paint colours of 228 panels in one texture so the renderer can blend between them. The darkest areas guide the flaking paint.</p>
+          <p>These are the same orange seats in both years. In 2126 there’s short grass around the taller clumps at their feet, the edges of the puddles are darker, and the cracks are softer where moss has filled them in.</p>
+          <p>The rust above the train windows used to change color abruptly at the edge of each triangle. I fixed that by saving the paint colors of 228 panels in one texture, so the renderer can blend between them. The darkest areas also decide where the paint flakes.</p>
         </div>
         <div class="gallery years" data-title="The seats">
           <figure><a class="photo" href="media/seats-2026-2400.webp"><img src="media/seats-2026-1200.webp" width="1200" height="675" loading="lazy" alt="Orange seats and clean paving beside the platform barriers in 2026."></a><figcaption>The seats in 2026</figcaption></figure>
@@ -155,22 +155,22 @@
       </div>
 
       <div class="topic">
-        <h3>How the trees cast shade</h3>
+        <h3>Shading the trees</h3>
         <div class="columns">
-          <p>The leaves in the original scene are pictures on flat pieces of geometry. When I first lit them individually, you could see the flat edges. The trees looked like paper cutouts.</p>
-          <p>I measured the density of the leaves in one-metre cubes. That gave me enough information to shade each treetop as a whole, with darker leaves in the middle and brighter ones on the outside. A simpler, invisible model of the treetop casts its shadow.</p>
+          <p>The leaves in the original scene are pictures on flat pieces of geometry. When I first lit them individually you could see the flat edges, and the trees looked like paper cutouts.</p>
+          <p>To fix that, the demo measures how dense the leaves are in one-meter cubes and shades each treetop as a whole, with darker leaves in the middle and brighter ones on the outside. The shadow comes from a simpler, invisible model of the treetop.</p>
         </div>
         <div class="gallery pair" data-title="Treetops">
           <figure><a class="photo" href="media/crowns-original.webp"><img src="media/crowns-original.webp" width="1200" height="676" loading="lazy" alt="Bright green leaves behind the overhead wires in the browser version."></a><figcaption>Three.js original</figcaption></figure>
-          <figure><a class="photo" href="media/crowns-ours.webp"><img src="media/crowns-ours.webp" width="1200" height="676" loading="lazy" alt="Sunlit leaves surround a darker patch at the centre of each treetop."></a><figcaption>Bevy with ray tracing</figcaption></figure>
+          <figure><a class="photo" href="media/crowns-ours.webp"><img src="media/crowns-ours.webp" width="1200" height="676" loading="lazy" alt="Sunlit leaves surround a darker patch at the center of each treetop."></a><figcaption>Bevy with ray tracing</figcaption></figure>
         </div>
       </div>
 
       <div class="topic feature reverse">
         <div>
           <h3>Sunlight through the roof</h3>
-          <p>In 2126, dust and pollen catch the sunlight where it comes through gaps in the roof. I trace one ray per pixel toward the sun to see where that light gets through.</p>
-          <p>I let the dust pick up 15% of the skylight under cover. That leaves the shade dark enough for the beams to stand out. I concentrate the extra dust near the walker so you can still see down the platform.</p>
+          <p>In 2126, dust and pollen catch the sunlight where it comes through gaps in the roof. One ray per pixel is traced toward the sun to find where that light gets through.</p>
+          <p>Under cover the dust only picks up 15% of the skylight, which keeps the shade dark enough for the beams to show. The extra dust stays near the player so you can still see down the platform.</p>
         </div>
         <figure><a class="photo" href="media/air-shafts.webp" data-match="back-2126"><img src="media/air-shafts.webp" width="1320" height="744" loading="lazy" alt="Narrow shafts of sunlight cross the shaded platform under the trees."></a><figcaption>Sunbeams at the far end of the platform</figcaption></figure>
       </div>
@@ -178,10 +178,10 @@
 
     <section class="chapter" id="code">
       <p class="label">Read the code &nbsp; / &nbsp; Bevy and WESL</p>
-      <h2>What moves in 2126?</h2>
+      <h2>Wind, dust and water</h2>
       <div class="columns">
-        <p>Watch the light on the paving to the right of the vending machines. It shifts as the leaves move overhead. A little farther right, dust catches the sun above the flooded tracks.</p>
-        <p>I wrote the rendering code in Rust and WESL, a language for GPU shaders. Open the examples below to follow a gust, a speck of dust and a falling drop through the code.</p>
+        <p>In 2126 the leaves move in the wind and the light on the paving moves with them. You can see it to the right of the vending machines, and a little farther right there’s dust catching the sun above the flooded tracks.</p>
+        <p>The rendering code is in Rust and WESL, a language for GPU shaders. The examples below go through the parts that handle the wind, the dust and the drips.</p>
       </div>
       <figure class="summer">
         <video src="media/summer.mp4" poster="media/summer.webp" muted loop playsinline controls preload="metadata" aria-label="Dust glints in sunbeams as grass bends and shadows move across the flooded platform."></video>
@@ -189,11 +189,11 @@
       </figure>
       <div class="lessons">
         <details>
-          <summary>How does a gust move from leaf to leaf?</summary>
+          <summary>Wind in the leaves</summary>
           <div class="lesson">
             <div>
-              <p>Imagine every leaf swinging at the same time. The whole tree would pulse. I give each leaf a delay based on its position along the wind direction. Leaves across the breeze move together, and those downwind move later.</p>
-              <p>I sample those same waves in Rust for 530 groups of branches and 154 patches of grass. That lets me move their shadows without rebuilding every triangle. Distant trees keep a fixed shadow.</p>
+              <p>If every leaf swung at the same time the whole tree would pulse, so each leaf gets a delay based on its position along the wind direction. Leaves across the breeze move together, and the ones downwind move later.</p>
+              <p>The same waves are sampled in Rust for 530 groups of branches and 154 patches of grass, which moves their shadows without rebuilding every triangle. Distant trees keep a fixed shadow.</p>
             </div>
             <div>
               <p class="source">demos/koenji/assets/wind.wesl · bend</p>
@@ -209,11 +209,11 @@ let lean = flex * breeze;</code></pre>
           </div>
         </details>
         <details>
-          <summary>How does dust catch the sun?</summary>
+          <summary>Dust in the sunlight</summary>
           <div class="lesson">
             <div>
-              <p>A ray starts at the centre of a speck and travels towards the sun. If it meets a roof beam or a branch, I leave just 11% of the speck’s brightness. Watch a mote drift through a gap and it briefly glows.</p>
-              <p>I reuse the particles that turn into embers when the black hole tears open. In daylight, I repeat them every 32 metres along the track. They fade out by 13 metres, well before the next copy takes over.</p>
+              <p>A ray starts at the center of each speck and travels toward the sun. If it hits a roof beam or a branch, the speck keeps just 11% of its brightness, so it only glows while it’s drifting through a gap.</p>
+              <p>These are the same particles that turn into embers when the black hole opens. In daylight they repeat every 32 meters along the track and fade out by 13 meters, well before you’d see the next copy.</p>
             </div>
             <div>
               <p class="source">demos/koenji/assets/embers.wesl · vertex</p>
@@ -221,16 +221,16 @@ let lean = flex * breeze;</code></pre>
 let lit = is_clear(at, embers.to_sun, 400.0);
 <span>// select chooses its second value when lit.</span>
 out.brightness *= select(0.11, 1.0, lit);</code></pre>
-              <p class="caption">Try changing 0.11 to 1.0. The specks stay bright in the shade, and it gets harder to tell where the sunlight falls.</p>
+              <p class="caption">If you change 0.11 to 1.0, the specks stay bright in the shade and it gets harder to tell where the sunlight falls.</p>
             </div>
           </div>
         </details>
         <details>
-          <summary>How does a drop start a ripple?</summary>
+          <summary>Drips and ripples</summary>
           <div class="lesson">
             <div>
-              <p>I divide the water into cells. Each cell gets a number from its coordinates, so the drop and the water surface can calculate the same landing spot and time independently.</p>
-              <p>Each cycle lasts 4.8 seconds. The drop falls for the final 0.8 seconds. Just as it reaches the water, the clock wraps to zero and a ring spreads out from that point.</p>
+              <p>The water is divided into cells, and each cell gets a number from its coordinates. That way the drop and the water surface can each work out the same landing spot and time on their own.</p>
+              <p>Each cycle lasts 4.8 seconds and the drop falls for the final 0.8. When it reaches the water, the clock wraps to zero and a ring spreads out from that point.</p>
             </div>
             <div>
               <p class="source">demos/koenji/assets/drips.wesl · impact</p>
@@ -240,17 +240,17 @@ let origin = (cell + 0.3 + vec2(seed,
     hash(cell + 16.0)) * 0.4) / 0.48;
 <span>// Return two coordinates and a clock.</span>
 return vec3(origin, (time + seed * 24.0) % 4.8);</code></pre>
-              <p class="caption">Follow <code>impact</code> into <code>embers.wesl</code> for the fall and <code>water.wesl</code> for the ring.</p>
+              <p class="caption"><code>impact</code> is used in <code>embers.wesl</code> for the fall and in <code>water.wesl</code> for the ring.</p>
             </div>
           </div>
         </details>
       </div>
       <div class="topic" id="glass">
-        <h3>When does a window become a mirror?</h3>
+        <h3>Reflections in the glass</h3>
         <div class="lesson glass">
           <div>
-            <p>Look straight through a clean pane and most of the light passes through. Turn to look along it and the reflection takes over. I calculate that change for one face of the glass, then account for light bouncing between both faces.</p>
-            <p>Try the same calculation here. Move the slider towards 90° and watch how quickly the reflection grows near the edge.</p>
+            <p>If you look straight through a clean pane, most of the light passes through, and if you look along it, the reflection takes over. The shader works that out for one face of the glass and then accounts for light bouncing between both faces.</p>
+            <p>This slider runs the same calculation. The reflection grows quickly as you get close to 90°.</p>
           </div>
           <fieldset class="calculator" hidden>
             <legend class="label">Glass reflection</legend>
@@ -282,10 +282,10 @@ let share = 2.0 * face / (1.0 + face);</code></pre>
 
     <section class="chapter">
       <p class="label">Making of &nbsp; / &nbsp; The black hole</p>
-      <h2>From the brakes to the blackout</h2>
+      <h2>The blackout</h2>
       <div class="columns">
-        <p>The blackout starts on the platform and spreads across the neighbourhood. I split the lights into four-metre sections at the station and twelve-metre sections along the street. Each train car has its own lights, too.</p>
-        <p>Each section flickers and goes dark in turn. The camera waits until the black hole starts lighting the street before it raises the exposure by 2.3 stops. That brief delay gives you a moment of near darkness.</p>
+        <p>The blackout starts on the platform and spreads across the neighborhood. The lights are split into four-meter sections at the station and twelve-meter sections along the street, and each train car has its own.</p>
+        <p>Each section flickers and goes dark in turn. The camera raises its exposure by 2.3 stops, but only after the black hole has started lighting the street, which leaves a moment of near darkness in between.</p>
       </div>
       <div class="gallery strip five" data-title="Blackout">
         <figure><a class="photo" href="media/power-000-1200.webp"><img src="media/power-000-1200.webp" loading="lazy" alt="Long shadows cross the station platform."></a><figcaption><b>0.00 s</b> Evening light</figcaption></figure>
@@ -295,16 +295,16 @@ let share = 2.0 * face / (1.0 + face);</code></pre>
         <figure><a class="photo" href="media/power-120-1200.webp"><img src="media/power-120-1200.webp" loading="lazy" alt="Amber light from the black hole reaches the doors."></a><figcaption><b>8.83 s</b> The platform lights up</figcaption></figure>
       </div>
       <div class="topic">
-        <h3>The first signs of wind</h3>
+        <h3>Paper on the platform</h3>
         <div class="columns">
-          <p>Watch the ground along the platform doors as the train slows. Tickets and receipts slide across the tiles before the wind catches their edges. On a bench farther down the platform, a newspaper comes apart one sheet at a time.</p>
-          <p>The paper hangs in the air around you until the first embers rise. Most pieces spiral towards the black hole. The rest flutter back down. Return to 2026 and you’ll find them where they landed.</p>
+          <p>As the train slows, tickets and receipts slide across the tiles along the platform doors before the wind catches their edges, and a newspaper on a bench farther down comes apart one sheet at a time.</p>
+          <p>The paper hangs in the air around you until the first embers rise. Most of it spirals toward the black hole and the rest falls back down, and if you go back to 2026 it’s still where it landed.</p>
         </div>
         <div class="gallery strip" data-title="Wind">
           <figure><a class="photo" href="media/litter-080-1200.webp"><img src="media/litter-080-1200.webp" loading="lazy" alt="Scraps of paper lift from the edges of the platform as the train slows."></a><figcaption><b>2.87 s</b> Paper lifts</figcaption></figure>
           <figure><a class="photo" href="media/litter-092-1200.webp"><img src="media/litter-092-1200.webp" loading="lazy" alt="Loose sheets hang in the air beside the stopped train."></a><figcaption><b>3.67 s</b> The train stops</figcaption></figure>
           <figure><a class="photo" href="media/litter-098-1200.webp"><img src="media/litter-098-1200.webp" loading="lazy" alt="Newspaper pages drift past the camera as it looks up."></a><figcaption><b>4.83 s</b> Pages drift past</figcaption></figure>
-          <figure><a class="photo" href="media/litter-290-1200.webp"><img src="media/litter-290-1200.webp" loading="lazy" alt="Paper and glowing embers rise towards the black hole."></a><figcaption><b>8.30 s</b> The pull begins</figcaption></figure>
+          <figure><a class="photo" href="media/litter-290-1200.webp"><img src="media/litter-290-1200.webp" loading="lazy" alt="Paper and glowing embers rise toward the black hole."></a><figcaption><b>8.30 s</b> The pull begins</figcaption></figure>
         </div>
         <p class="caption">All times are measured from the start of the film.</p>
       </div>
@@ -312,8 +312,8 @@ let share = 2.0 * face / (1.0 + face);</code></pre>
       <div class="topic">
         <h3>Light from the black hole</h3>
         <div class="columns">
-          <p>In the Three.js version, the sun turns amber and an eclipse appears in the sky. In Bevy, I trace the path of light as it bends around the black hole, then use the resulting image of the sky to light the station.</p>
-          <p>Look at the top of the barrier on the right. The bright band comes from the glowing disc around the black hole. The reflection disappears as the disc collapses.</p>
+          <p>In the Three.js version, the sun turns amber and an eclipse appears in the sky. In Bevy, the path of the light is traced as it bends around the black hole, and the resulting image of the sky lights the station.</p>
+          <p>The bright band along the top of the barrier on the right is a reflection of the glowing disc around the black hole, and it disappears as the disc collapses.</p>
         </div>
         <div class="gallery pair" data-title="Black hole">
           <figure><a class="photo" href="media/hole-2026-original-2400.webp"><img src="media/hole-2026-original-1200.webp" width="1200" height="675" loading="lazy" alt="The dark station beneath a bright amber ring in the browser version."></a><figcaption>Three.js original</figcaption></figure>
@@ -324,16 +324,16 @@ let share = 2.0 * face / (1.0 + face);</code></pre>
       <div class="topic feature">
         <div>
           <h3>Switching years</h3>
-          <p>The black hole snaps shut and a final shockwave crosses the platform. After 1.2 seconds of quiet, the jump to 2126 begins. You can also press <kbd>T</kbd> in the demo to switch years yourself.</p>
-          <p>Both models stay in memory, but Solari can only trace one at a time. I freeze the current view, save the distance to each surface and switch scenes behind it. Over 3.35 seconds, a glowing edge reveals the new year, starting at the horizon and moving toward you.</p>
+          <p>When the black hole closes, a final shockwave crosses the platform, and 1.2 seconds later the change to 2126 begins. Pressing <kbd>T</kbd> runs the same change without the black hole.</p>
+          <p>Both years stay in memory, but Solari can only trace one at a time. The demo freezes the current view, saves the distance to each surface and switches scenes behind it. A glowing edge then reveals the new year over 3.35 seconds, starting at the horizon and moving toward you.</p>
         </div>
         <figure><a class="photo" href="media/crossing-2400.webp" data-match="start-2026"><img src="media/crossing-1200.webp" srcset="media/crossing-1200.webp 1200w, media/crossing-2400.webp 2400w" width="2400" height="1350" loading="lazy" alt="The flooded tracks in 2126 appear beyond the sunlit platform of 2026."></a><figcaption>Halfway between 2026 and 2126</figcaption></figure>
       </div>
       <div class="topic">
-        <h3>Keeping the same camera</h3>
+        <h3>Lens and color</h3>
         <div class="columns">
-          <p>I matched the original lens, including its slight curve at the edges and the 7% crop that keeps the framing consistent. Bright lights have a soft glow, and you can see a faint fringe of colour near the corners.</p>
-          <p>I cooled the evening shadows beneath the canopy. In summer the leaves looked too bright, but turning down the colour across the whole image made the sky grey. I toned down just the greens in the foliage and deepened the blue of the sky.</p>
+          <p>The lens matches the original, including its slight curve at the edges and the 7% crop that keeps the framing consistent. Bright lights have a soft glow, and there’s a faint fringe of color near the corners.</p>
+          <p>I cooled the evening shadows under the canopy. In summer the leaves looked too bright, but turning down the color across the whole image made the sky gray, so I toned down just the greens in the foliage and deepened the blue of the sky.</p>
         </div>
       </div>
     </section>
@@ -343,8 +343,8 @@ let share = 2.0 * face / (1.0 + face);</code></pre>
       <h2>Run the demo</h2>
       <div class="run">
         <div>
-          <p>Extract the ZIP, open <strong>2026.cmd</strong> or <strong>2126.cmd</strong> and click inside the window to start walking. Choose 2026 to see the train trigger the blackout.</p>
-          <p class="requirements">You’ll need Windows, Vulkan and an NVIDIA RTX graphics card. I tested on an RTX 4090. Performance and compatibility may vary on other cards. This is a personal project with no technical support.</p>
+          <p>Extract the ZIP and open <strong>2026.cmd</strong> for the train and the black hole, or <strong>2126.cmd</strong> to go straight to the overgrown station. Click inside the window to start walking.</p>
+          <p class="requirements">The lighting is ray traced and cleaned up with DLSS, so it needs Windows, Vulkan and an NVIDIA RTX card. An RTX 4090 is the only one I’ve tested, and performance may vary on others. This is a personal project with no technical support.</p>
           <a class="download" href="https://github.com/regiellis/koenji/releases/latest/download/koenji-windows.zip" hidden download><svg class="down"><use href="#arrow"/></svg> Download for Windows <span>757 MB</span></a>
           <p id="unavailable" class="caption">The Windows build isn’t hosted here.</p>
           <p><a href="https://norio.github.io/tokyo-platform/">Play norio’s original in your browser ↗</a></p>
@@ -367,7 +367,7 @@ let share = 2.0 * face / (1.0 + face);</code></pre>
       </div>
       <div class="topic">
         <h3>Performance on an RTX 4090</h3>
-        <p>I measured this scene on my machine at the station sign with both years loaded, DLSS Ray Reconstruction on and VSync off. At 2400 × 1350, I let the first 360 frames pass and timed the next 900 in each year.</p>
+        <p>These are from my 4090, standing at the station sign at 2400 × 1350 with both years loaded, DLSS Ray Reconstruction on and VSync off. I skipped the first 360 frames and timed the next 900 in each year.</p>
         <dl class="figures">
           <div><dt>Evening in 2026</dt><dd>65.7 fps</dd></div>
           <div><dt>Summer in 2126</dt><dd>58.8 fps</dd></div>
@@ -379,8 +379,8 @@ let share = 2.0 * face / (1.0 + face);</code></pre>
     <footer class="chapter">
       <h3>Credits</h3>
       <div class="columns">
-        <p>norio built the station, neighbourhood and ruins for <a href="https://github.com/norio/tokyo-platform">tokyo-platform</a> using <a href="https://threejs.org">Three.js</a> (MIT). I adapted the scene for <a href="https://github.com/bevyengine/bevy">Bevy</a> with Solari and NVIDIA DLSS Ray Reconstruction. <a href="https://polyhaven.com">Poly Haven</a> provided the surface scans and skies (CC0). I used ElevenLabs for the sound effects and station announcement.</p>
-        <p>I captured the original in Chrome with the interface hidden and recorded the Bevy demo at a fixed time step. The comparisons use matching camera positions. The images are straight from each renderer.</p>
+        <p>norio built the station, neighborhood and ruins for <a href="https://github.com/norio/tokyo-platform">tokyo-platform</a> using <a href="https://threejs.org">Three.js</a> (MIT). I adapted the scene for <a href="https://github.com/bevyengine/bevy">Bevy</a> with Solari and NVIDIA DLSS Ray Reconstruction. <a href="https://polyhaven.com">Poly Haven</a> provided the surface scans and skies (CC0). I used ElevenLabs for the sound effects and station announcement.</p>
+        <p>The original was captured in Chrome with the interface hidden, and the Bevy demo was recorded at a fixed time step. The comparisons use matching camera positions, and the images are straight from each renderer.</p>
       </div>
       <p class="elsewhere">More from <a href="https://regiellis.com/">Regi Ellis</a> &nbsp;·&nbsp; <a href="https://playlogic.io/">Games at Playlogic</a></p>
       <div class="end"><span>Typeset in Besley, Barlow and Noto Sans JP (SIL Open Font License).</span><a href="#top">Back to top ↑</a></div>
